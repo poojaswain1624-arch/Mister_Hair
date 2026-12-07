@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #FBF8F3;
+  --color-sand: #F3EBDF;
+  --color-ink: #1B1612;
+  --color-copper: #A44E24;
+  --color-gold: #E7B58C;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #FBF8F3;
+    color: #1B1612;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #FBF8F3;
+    color: #1B1612;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #A44E24;
+    outline-offset: 3px;
+  }
+}
+
+@keyframes floatOrbSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -28px, 0) scale(1.06);
+  }
+}
+
+@keyframes floatOrbReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 24px, 0) scale(0.96);
+  }
+}
+
+.orb-float-1 {
+  animation: floatOrbSlow 18s ease-in-out infinite;
+}
+
+.orb-float-2 {
+  animation: floatOrbReverse 22s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-float-1,
+  .orb-float-2 {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}

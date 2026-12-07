@@ -1,0 +1,42 @@
+import { siteData } from "@/data/site";
+import { buildMetadata, getFaqJsonLd } from "@/lib/seo";
+import { getResolvedClinics } from "@/lib/assets";
+import { HomeScrollStory } from "@/components/HomeScrollStory";
+import { AboutSection } from "@/components/AboutSection";
+import { TreatmentsGridSection } from "@/components/TreatmentsGridSection";
+import { TechnologySection } from "@/components/TechnologySection";
+import { ProcessSection } from "@/components/ProcessSection";
+import { ResultsSection } from "@/components/ResultsSection";
+import { DoctorsSection } from "@/components/DoctorsSection";
+import { ClinicsSection } from "@/components/ClinicsSection";
+import { FinalCtaSection } from "@/components/FinalCtaSection";
+
+export const metadata = buildMetadata({
+  title: siteData.brand.name,
+  description:
+    "Surgeon-led hair restoration clinic. Digital trichoscopy, FUE & DHI hair transplantation, PRP therapy, and medical hair loss protocols.",
+  path: "/",
+});
+
+export default function HomePage() {
+  const faqLd = getFaqJsonLd(siteData.faqs);
+  const resolvedClinics = getResolvedClinics();
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
+      <HomeScrollStory />
+      <AboutSection />
+      <TreatmentsGridSection />
+      <TechnologySection />
+      <ProcessSection />
+      <ResultsSection />
+      <DoctorsSection />
+      <ClinicsSection clinics={resolvedClinics} />
+      <FinalCtaSection />
+    </>
+  );
+}
