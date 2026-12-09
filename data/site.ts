@@ -364,7 +364,7 @@ export const siteData = {
         "Individual follicular unit extraction with micro-punches and natural-angle recipient sites.",
       sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-01.webp",
-      imageAlt: "FUE Hair Transplant architectural clinical placeholder",
+      imageAlt: "Illustrative FUE hair transplant procedure",
       overview:
         "Follicular Unit Extraction (FUE) harvests individual 1- to 4-hair follicular units from the safe occipital donor zone without a linear strip scar. Grafts are chilled in holding solution, checked under stereomicroscopy, and placed to mirror native whirl and exit angles.",
       protocolNote:
