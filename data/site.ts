@@ -18,7 +18,7 @@ export interface TreatmentItem {
 export interface TechnologyItem {
   id: string;
   name: string;
-  badge: "FDA-cleared [VERIFY]" | "FDA-approved [VERIFY]";
+  badge?: string;
   category: string;
   description: string;
   clinicalRole: string;
@@ -362,14 +362,13 @@ export const siteData = {
       title: "FUE Hair Transplant",
       shortDescription:
         "Individual follicular unit extraction with micro-punches and natural-angle recipient sites.",
-      sessionsDowntime:
-        "[PLACEHOLDER: 1 session / 5–7 days social downtime]",
+      sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-01.webp",
       imageAlt: "FUE Hair Transplant architectural clinical placeholder",
       overview:
         "Follicular Unit Extraction (FUE) harvests individual 1- to 4-hair follicular units from the safe occipital donor zone without a linear strip scar. Grafts are chilled in holding solution, checked under stereomicroscopy, and placed to mirror native whirl and exit angles.",
       protocolNote:
-        "[VERIFY] Specific graft survival percentages and punch diameters depend on donor characteristics and surgeon protocol.",
+        "Specific graft numbers and punch specifications depend on donor characteristics and surgeon protocol.",
       candidacy: [
         "Androgenetic alopecia with stable donor density",
         "Patients seeking short-hair-friendly extraction with minimal linear scarring",
@@ -393,15 +392,15 @@ export const siteData = {
         },
       ],
       recovery:
-        "[PLACEHOLDER: Crusting typically clears within 7–10 days; early shedding occurs around weeks 3–6 before progressive regrowth from month 4 to month 12.]",
+        "Post-procedure washing and recovery timelines are provided in your written care plan at consultation.",
       faq: [
         {
           q: "Is FUE performed under general anaesthesia?",
-          a: "No. Procedures are typically performed under local anaesthesia while you rest comfortably in the surgical suite. [VERIFY]",
+          a: "Procedures are performed under local anaesthesia; comfort and medical screening details are confirmed during consultation.",
         },
         {
           q: "When can I return to desk work?",
-          a: "[PLACEHOLDER: Most patients resume remote or desk work after 3–5 days, subject to surgeon review.]",
+          a: "Return-to-work timing depends on your procedure plan and is confirmed at consultation.",
         },
       ],
     },
@@ -412,14 +411,13 @@ export const siteData = {
       title: "DHI Implanter",
       shortDescription:
         "Direct implanter-pen placement controlling depth, direction, and angle in a single motion.",
-      sessionsDowntime:
-        "[PLACEHOLDER: 1 session / 4–6 days social downtime]",
+      sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-02.webp",
       imageAlt: "DHI Implanter clinical procedure placeholder",
       overview:
         "Direct Hair Implantation uses fine Choi-style implanter pens to place harvested follicular units directly into the recipient zone, minimizing out-of-body handling and allowing high-precision placement between existing native hairs.",
       protocolNote:
-        "[VERIFY] Device brand names and single-use needle specifications are confirmed by the treating surgeon during consultation.",
+        "Device specifications and single-use needle sizes are confirmed by the treating surgeon during consultation.",
       candidacy: [
         "Diffuse thinning requiring unshaven or partially shaven placement",
         "High-definition frontal hairline refinement",
@@ -443,7 +441,7 @@ export const siteData = {
         },
       ],
       recovery:
-        "[PLACEHOLDER: Minimal recipient trauma allows rapid crust resolution over 5–7 days; final maturation assessed at 12 months.]",
+        "Post-procedure care and follow-up review schedules are confirmed at consultation.",
       faq: [
         {
           q: "How does DHI differ from standard FUE?",
@@ -458,14 +456,13 @@ export const siteData = {
       title: "Beard & Eyebrow Transplant",
       shortDescription:
         "Single-hair follicular artistry restoring facial symmetry, jawline density, or brow arches.",
-      sessionsDowntime:
-        "[PLACEHOLDER: 1 session / 5–7 days social downtime]",
+      sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-03.webp",
       imageAlt: "Beard and Eyebrow Transplant placeholder",
       overview:
         "Facial hair grows at acute skin-hugging angles and requires strictly single-hair follicular units. Our surgical team isolates single-hair grafts and calibrates flat exit angles for seamless beard patches, moustache gaps, or eyebrow restoration.",
       protocolNote:
-        "[VERIFY] Facial hair transplantation requires ongoing trimming as scalp-derived follicles retain scalp growth cycle characteristics.",
+        "Facial hair transplantation requires ongoing trimming as scalp-derived follicles retain scalp growth cycle characteristics.",
       candidacy: [
         "Patchy beard density or post-injury facial hair gaps",
         "Over-plucked, scarred, or congenitally sparse eyebrows",
@@ -489,7 +486,7 @@ export const siteData = {
         },
       ],
       recovery:
-        "[PLACEHOLDER: Mild swelling for 2–4 days; gentle washing protocol begins within 48 hours as instructed.]",
+        "Post-procedure washing and recovery guidance are provided at consultation.",
       faq: [
         {
           q: "Will transplanted brow hairs keep growing?",
@@ -504,14 +501,13 @@ export const siteData = {
       title: "PRP & Growth Factors",
       shortDescription:
         "Autologous platelet concentrates targeting early miniaturisation and post-surgical healing.",
-      sessionsDowntime:
-        "[PLACEHOLDER: 3–4 sessions / 24h minimal downtime]",
+      sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-04.webp",
       imageAlt: "PRP and Growth Factors regenerative therapy placeholder",
       overview:
         "Platelet-Rich Plasma (PRP) concentrates your own platelets via closed-system centrifugation, delivering endogenous growth factors to the perifollicular dermis to support hair shaft calibre and complement medical or surgical plans.",
       protocolNote:
-        "[VERIFY] Clinical efficacy varies by hair loss stage; PRP is not a substitute for surgical restoration in completely bald zones.",
+        "Clinical suitability varies by hair loss stage; PRP is not a substitute for surgical restoration in completely bald zones.",
       candidacy: [
         "Early-stage thinning with active miniaturised follicles",
         "Adjunct support following FUE or DHI surgery",
@@ -534,11 +530,11 @@ export const siteData = {
         },
       ],
       recovery:
-        "[PLACEHOLDER: Mild scalp tenderness for 12–24 hours; normal daily activities resume the same day.]",
+        "Post-session care instructions are provided by your clinician at the clinic.",
       faq: [
         {
           q: "How many sessions are typically planned?",
-          a: "[PLACEHOLDER: Commonly an initial course of 3–4 monthly sessions followed by 6-month maintenance assessments.]",
+          a: "Session frequency is tailored to your scalp diagnosis and confirmed at consultation.",
         },
       ],
     },
@@ -549,14 +545,13 @@ export const siteData = {
       title: "Hair Fall Medical Therapy",
       shortDescription:
         "Evidence-based topical and oral prescriptions calibrated after bloodwork and trichoscopy.",
-      sessionsDowntime:
-        "[PLACEHOLDER: Ongoing protocol / No downtime]",
+      sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-05.webp",
       imageAlt: "Hair Fall Medical Therapy consultation placeholder",
       overview:
         "Surgery alone cannot halt progressive native hair thinning. Our physicians establish individualized medical regimens—combining targeted topical formulations, oral therapies where clinically appropriate, and nutritional correction—monitored via serial trichoscopy.",
       protocolNote:
-        "[VERIFY] All prescription therapies require physician screening, contraindication review, and informed consent.",
+        "All prescription therapies require physician screening, contraindication review, and informed consent.",
       candidacy: [
         "Acute telogen effluvium or progressive androgenetic hair fall",
         "Younger patients stabilizing loss prior to surgical candidacy",
@@ -594,14 +589,13 @@ export const siteData = {
       title: "Trichoscopy Scalp Analysis",
       shortDescription:
         "High-magnification digital mapping of follicular density, shaft calibre, and donor reserve.",
-      sessionsDowntime:
-        "[PLACEHOLDER: 45 min diagnostic / No downtime]",
+      sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-06.webp",
       imageAlt: "Trichoscopy Scalp Analysis imaging placeholder",
       overview:
         "Digital trichoscopy turns subjective hair-loss impressions into quantitative baseline data. We capture calibrated micro-photographs across frontal, mid-scalp, vertex, and occipital zones to measure hairs per follicular unit and miniaturisation percentage.",
       protocolNote:
-        "[VERIFY] Diagnostic software metrics support physician judgement and do not replace clinical scalp examination.",
+        "Diagnostic imaging supports physician judgement and does not replace clinical scalp examination.",
       candidacy: [
         "First-time visitors seeking an objective baseline",
         "Patients distinguishing patterned thinning from inflammatory scalp conditions",
@@ -638,14 +632,13 @@ export const siteData = {
       title: "Scar Repair Transplant",
       shortDescription:
         "Targeted follicular camouflage for linear strip scars, trauma scars, or previous procedures.",
-      sessionsDowntime:
-        "[PLACEHOLDER: 1–2 sessions / 5–7 days downtime]",
+      sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-07.webp",
       imageAlt: "Scar Repair Transplant clinical placeholder",
       overview:
         "Scar tissue has altered vascularity and dermal elasticity, demanding conservative graft spacing and careful depth selection. We restore coverage across old FUT strip scars, neurosurgical incisions, or suboptimal prior transplants.",
       protocolNote:
-        "[VERIFY] Graft take in fibrotic scar tissue can be lower than in virgin scalp and may require staged sessions.",
+        "Graft take in fibrotic scar tissue can be lower than in virgin scalp and may require staged sessions.",
       candidacy: [
         "Visible linear donor scars limiting short hairstyles",
         "Post-surgical or trauma scalp scars with stable healing",
@@ -668,7 +661,7 @@ export const siteData = {
         },
       ],
       recovery:
-        "[PLACEHOLDER: Similar 7–10 day surface healing; growth timelines may extend slightly in scar tissue.]",
+        "Healing and staged review timelines are confirmed by your surgeon at consultation.",
       faq: [
         {
           q: "Can every scar be completely erased?",
@@ -683,14 +676,13 @@ export const siteData = {
       title: "Hair Loss in Women",
       shortDescription:
         "Diagnostic-first pathways for widening parts, temple traction loss, and diffuse thinning.",
-      sessionsDowntime:
-        "[PLACEHOLDER: Custom protocol / Minimal downtime]",
+      sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-08.webp",
       imageAlt: "Hair Loss in Women clinical consultation placeholder",
       overview:
         "Female hair loss frequently overlaps hormonal shifts, iron depletion, traction alopecia, and female-pattern miniaturisation. Our clinicians prioritize root-cause blood and trichoscopy diagnostics before recommending unshaven surgical or medical care.",
       protocolNote:
-        "[VERIFY] Surgical candidacy in diffuse female hair loss requires confirmed occipital donor stability.",
+        "Surgical candidacy in diffuse female hair loss requires confirmed occipital donor stability.",
       candidacy: [
         "Female pattern hair loss (Ludwig I–II)",
         "Traction alopecia along frontal hairlines or temples",
@@ -714,7 +706,7 @@ export const siteData = {
         },
       ],
       recovery:
-        "[PLACEHOLDER: Unshaven protocols allow rapid discreet return to routine within days.]",
+        "Recovery and styling guidance are confirmed at consultation.",
       faq: [
         {
           q: "Do women have to shave their head for a hair transplant?",
@@ -726,40 +718,70 @@ export const siteData = {
 
   technologies: [
     {
-      id: "digital-trichoscopy",
-      name: "[PLACEHOLDER: High-Magnification Digital Trichoscopy Suite]",
-      badge: "FDA-cleared [VERIFY]",
-      category: "OPTICAL DIAGNOSTICS",
+      id: "sapphire-fue",
+      name: "Sapphire FUE",
+      category: "SURGICAL RESTORATION",
       description:
-        "Polarized 20x–200x digital dermoscopy capturing follicle density, shaft diameter variance, and vascular scalp markers without invasive biopsy.",
+        "Individual follicular unit extraction followed by channel creation with fine sapphire-tipped blades for natural hairline angulation.",
       clinicalRole:
-        "Prevents over-harvesting by calculating true safe donor capacity prior to surgery.",
+        "Planned and performed by registered doctors after donor assessment.",
       image: "/assets/tech-01.webp",
-      imageAlt: "Digital trichoscopy diagnostic device placeholder",
+      imageAlt: "Illustrative imagery of Sapphire FUE instruments",
     },
     {
-      id: "micro-fue-sapphire",
-      name: "[PLACEHOLDER: Precision Micro-FUE & Sapphire Blade System]",
-      badge: "FDA-cleared [VERIFY]",
-      category: "SURGICAL INSTRUMENTATION",
+      id: "dhi",
+      name: "DHI (Direct Hair Implantation)",
+      category: "PRECISION IMPLANTATION",
       description:
-        "Oscillating micro-punches paired with smooth sapphire micro-blades engineered for minimal tissue trauma and tight recipient spacing.",
+        "Direct implanter-pen placement controlling depth, angle, and direction in a single step between existing hairs.",
       clinicalRole:
-        "Supports rapid epidermal closure and predictable directional graft seating.",
+        "Implanter-assisted graft placement tailored to hairline design.",
       image: "/assets/tech-02.webp",
-      imageAlt: "Micro-FUE and sapphire surgical instrumentation placeholder",
+      imageAlt: "Illustrative imagery of direct hair implantation",
     },
     {
-      id: "regenerative-lllt",
-      name: "[PLACEHOLDER: Closed-System PRP & Clinical Photobiomodulation]",
-      badge: "FDA-approved [VERIFY]",
-      category: "REGENERATIVE ADJUNCT",
+      id: "digital-trichoscopy",
+      name: "Digital Trichoscopy",
+      category: "DIAGNOSTIC IMAGING",
       description:
-        "Medical-grade closed platelet separation paired with calibrated low-level light wavelengths to support post-procedural scalp recovery.",
+        "Magnified scalp and hair-shaft imaging to evaluate follicular density, miniaturisation, and donor reserve before planning.",
       clinicalRole:
-        "Complements surgical protocols and medical therapy during early anagen activation.",
+        "Establishes cause diagnosis and donor suitability prior to treatment.",
+      image: "/assets/tech-01.webp",
+      imageAlt: "Illustrative imagery of digital scalp trichoscopy",
+    },
+    {
+      id: "prp-therapy",
+      name: "PRP Therapy",
+      category: "REGENERATIVE CARE",
+      description:
+        "Autologous platelet-rich plasma prepared from your own blood sample to support thinning follicles and post-surgical healing.",
+      clinicalRole:
+        "Supports existing follicles in suitable candidates.",
       image: "/assets/tech-03.webp",
-      imageAlt: "Clinical photobiomodulation and regenerative system placeholder",
+      imageAlt: "Illustrative imagery of PRP preparation",
+    },
+    {
+      id: "gfc-therapy",
+      name: "GFC (Growth Factor Concentrate)",
+      category: "REGENERATIVE CARE",
+      description:
+        "Concentrated growth factors derived from your blood sample to nourish scalp follicles as a non-surgical option.",
+      clinicalRole:
+        "Non-surgical regenerative option discussed during consultation.",
+      image: "/assets/tech-02.webp",
+      imageAlt: "Illustrative imagery of growth factor concentrate",
+    },
+    {
+      id: "exosomes-therapy",
+      name: "Exosome Therapy",
+      category: "REGENERATIVE CARE",
+      description:
+        "Targeted regenerative scalp therapy evaluated alongside medical treatment for eligible hair-thinning cases.",
+      clinicalRole:
+        "Recommended only when clinically appropriate after diagnosis.",
+      image: "/assets/tech-03.webp",
+      imageAlt: "Illustrative imagery of exosome scalp therapy",
     },
   ] satisfies TechnologyItem[],
 
@@ -770,7 +792,7 @@ export const siteData = {
       subtitle: "Consultation and trichoscopy",
       description:
         "Digital trichoscopy maps your donor reserve, follicular miniaturisation, and scalp health in objective detail.",
-      duration: "45 min diagnostic",
+      duration: "Confirmed at consultation",
       startTime: 0.0,
       endTime: 3.0,
     },
@@ -780,7 +802,7 @@ export const siteData = {
       subtitle: "Hairline marking",
       description:
         "Your surgeon marks your hairline geometry and provides a documented graft range, medical protocol, and itemized fee.",
-      duration: "Same-day dossier",
+      duration: "Confirmed at consultation",
       startTime: 3.0,
       endTime: 4.0,
     },
@@ -790,7 +812,7 @@ export const siteData = {
       subtitle: "Extraction, graft sorting, implantation",
       description:
         "Calm, one-patient-per-suite surgery under local anaesthesia with chilled, microscope-sorted grafts.",
-      duration: "[PLACEHOLDER: 5–8 hours]",
+      duration: "Confirmed at consultation",
       startTime: 4.0,
       endTime: 8.0,
     },
@@ -799,8 +821,8 @@ export const siteData = {
       title: "Growth review",
       subtitle: "Post-procedure review",
       description:
-        "Scheduled surgeon check-ins at [PLACEHOLDER: 1, 3, 6, and 12 months] with comparative trichoscopy.",
-      duration: "12-month follow-up",
+        "Scheduled surgeon check-ins at planned intervals with comparative trichoscopy.",
+      duration: "Scheduled follow-up",
       startTime: 8.0,
       endTime: 10.0,
     },
@@ -898,12 +920,12 @@ export const siteData = {
       id: "doc-01",
       name: "Dr. Saranya Thulasidoss",
       role: "Plastic Surgeon",
-      qualification: "Plastic Surgeon · Hair Restoration",
-      registrationNumber: "Registered Medical Practitioner · Verified at clinic",
-      yearsExperience: "Mister Hair Surgical Faculty",
+      qualification: "Confirmed at consultation",
+      registrationNumber: "Confirmed at consultation",
+      yearsExperience: "Confirmed at consultation",
       clinic: "Sadashivanagar Flagship, Bengaluru",
       focus: "Hairline architecture, high-density FUE & DHI restoration",
-      bio: "Procedures are planned and performed by registered doctors with training in hair restoration, tailored around donor preservation and natural facial proportions.",
+      bio: "Procedures are planned and performed by registered doctors with training in hair restoration.",
       image: "/assets/real/doctor-1.webp",
       imageAlt: "Dr. Saranya Thulasidoss, Plastic Surgeon at Mister Hair Clinic",
     },
@@ -911,12 +933,12 @@ export const siteData = {
       id: "doc-02",
       name: "Dr. Souvik Roy",
       role: "Surgeon",
-      qualification: "Hair Restoration Surgeon",
-      registrationNumber: "Registered Medical Practitioner · Verified at clinic",
-      yearsExperience: "Mister Hair Surgical Faculty",
+      qualification: "Confirmed at consultation",
+      registrationNumber: "Confirmed at consultation",
+      yearsExperience: "Confirmed at consultation",
       clinic: "Bengaluru Surgical Centre",
       focus: "FUE follicular extraction, graft preservation, donor management",
-      bio: "Focuses on proper diagnosis, donor area assessment, safe surgical execution, and structured post-procedure follow-up.",
+      bio: "Procedures are planned and performed by registered doctors with training in hair restoration.",
       image: "/assets/real/doctor-2.webp",
       imageAlt: "Dr. Souvik Roy, Surgeon at Mister Hair Clinic",
     },
@@ -924,12 +946,12 @@ export const siteData = {
       id: "doc-03",
       name: "Dr. Chetan Hawaldar",
       role: "OMF Surgeon",
-      qualification: "Oral & Maxillofacial Surgeon (OMF)",
-      registrationNumber: "Registered Medical Practitioner · Verified at clinic",
-      yearsExperience: "Mister Hair Surgical Faculty",
+      qualification: "Confirmed at consultation",
+      registrationNumber: "Confirmed at consultation",
+      yearsExperience: "Confirmed at consultation",
       clinic: "Bengaluru Surgical Centre",
       focus: "Natural hairline planning, beard & eyebrow restoration, DHI implantation",
-      bio: "Specialises in facial harmony and recipient angulation across scalp, beard, and eyebrow restoration procedures.",
+      bio: "Procedures are planned and performed by registered doctors with training in hair restoration.",
       image: "/assets/real/doctor-3.webp",
       imageAlt: "Dr. Chetan Hawaldar, OMF Surgeon at Mister Hair Clinic",
     },
@@ -955,7 +977,7 @@ export const siteData = {
       id: "clinic-02",
       name: "MisterHair Clinic — HRBR Layout",
       city: "Bengaluru, Karnataka",
-      address: "HRBR Layout, Bengaluru, Karnataka",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -969,7 +991,7 @@ export const siteData = {
       id: "clinic-03",
       name: "MisterHair Clinic — HSR Layout",
       city: "Bengaluru, Karnataka",
-      address: "HSR Layout, Bengaluru, Karnataka",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -983,7 +1005,7 @@ export const siteData = {
       id: "clinic-04",
       name: "MisterHair Clinic — Jayanagar",
       city: "Bengaluru, Karnataka",
-      address: "Jayanagar, Bengaluru, Karnataka",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -997,7 +1019,7 @@ export const siteData = {
       id: "clinic-05",
       name: "MisterHair Clinic — Bannerghatta",
       city: "Bengaluru, Karnataka",
-      address: "Bannerghatta, Bengaluru, Karnataka",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -1011,7 +1033,7 @@ export const siteData = {
       id: "clinic-06",
       name: "MisterHair Clinic — RR Nagar",
       city: "Bengaluru, Karnataka",
-      address: "RR Nagar, Bengaluru, Karnataka",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -1025,7 +1047,7 @@ export const siteData = {
       id: "clinic-07",
       name: "MisterHair Clinic — Mysore",
       city: "Mysuru, Karnataka",
-      address: "Mysuru, Karnataka",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -1039,7 +1061,7 @@ export const siteData = {
       id: "clinic-08",
       name: "MisterHair Clinic — Hubli",
       city: "Hubballi, Karnataka",
-      address: "Hubballi, Karnataka",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -1053,7 +1075,7 @@ export const siteData = {
       id: "clinic-09",
       name: "MisterHair Clinic — Davanagere",
       city: "Davanagere, Karnataka",
-      address: "Davanagere, Karnataka",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -1067,7 +1089,7 @@ export const siteData = {
       id: "clinic-10",
       name: "MisterHair Clinic — Kukatpally",
       city: "Hyderabad, Telangana",
-      address: "Kukatpally, Hyderabad, Telangana",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -1081,7 +1103,7 @@ export const siteData = {
       id: "clinic-11",
       name: "MisterHair Clinic — Jubilee Hills",
       city: "Hyderabad, Telangana",
-      address: "Jubilee Hills, Hyderabad, Telangana",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:
@@ -1095,7 +1117,7 @@ export const siteData = {
       id: "clinic-12",
       name: "MisterHair Clinic — Tirupati",
       city: "Tirupati, Andhra Pradesh",
-      address: "Tirupati, Andhra Pradesh",
+      address: "Address confirmed on request",
       phone: "+91 73386 71338",
       phoneHref: "tel:+917338671338",
       directionsUrl:

@@ -23,13 +23,13 @@ export function TechnologySection() {
             data-reveal
             className="mt-4 text-sm text-[#1B1612]/70"
           >
-            Regulatory badges include [VERIFY] markers so your compliance team can confirm exact clearance records for each device model.
+            Diagnostic, surgical, and regenerative modalities planned around your scalp assessment.
           </p>
         </RevealOnScroll>
 
         <RevealOnScroll
           stagger={0.08}
-          className="mt-14 grid gap-7 md:grid-cols-3"
+          className="mt-14 grid gap-7 md:grid-cols-2 lg:grid-cols-3"
         >
           {siteData.technologies.map((tech) => (
             <article
@@ -45,8 +45,8 @@ export function TechnologySection() {
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover"
                 />
-                <span className="absolute left-3.5 top-3.5 rounded-full border border-[#E7B58C]/50 bg-[#1B1612]/85 px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#E7B58C] backdrop-blur-sm">
-                  {tech.badge}
+                <span className="absolute bottom-3 right-3 rounded-full border border-[#FBF8F3]/25 bg-[#1B1612]/80 px-3 py-1 text-[11px] font-medium text-[#FBF8F3]/85 backdrop-blur-sm">
+                  Illustrative imagery
                 </span>
               </div>
               <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A44E24]">

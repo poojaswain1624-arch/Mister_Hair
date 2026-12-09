@@ -53,13 +53,27 @@ export function ClinicsSection({
                 className="overflow-hidden rounded-[28px] border border-[#E7B58C]/20 bg-[#251E19] p-5 sm:p-6"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#120D0A]">
-                  <Image
-                    src={activeClinic.image}
-                    alt={activeClinic.imageAlt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    className="object-cover"
-                  />
+                  {activeClinic.isRealPhoto ? (
+                    <Image
+                      src={activeClinic.image}
+                      alt={activeClinic.imageAlt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center border border-dashed border-[#E7B58C]/25 p-6 text-center">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E7B58C]">
+                        [REAL PHOTO NEEDED]
+                      </p>
+                      <p className="mt-2 font-display text-lg font-medium text-[#FBF8F3]">
+                        {activeClinic.name}
+                      </p>
+                      <p className="mt-1 text-xs text-[#FBF8F3]/60">
+                        Clinic interior & reception photo pending
+                      </p>
+                    </div>
+                  )}
                   <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                     {activeClinic.isFlagship && (
                       <span className="rounded-full bg-[#A44E24] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF8F3]">
@@ -69,11 +83,6 @@ export function ClinicsSection({
                     <span className="rounded-full border border-[#E7B58C]/35 bg-[#1B1612]/80 px-3.5 py-1 text-xs font-medium text-[#E7B58C] backdrop-blur-sm">
                       {activeClinic.hours}
                     </span>
-                    {!activeClinic.isRealPhoto && (
-                      <span className="rounded-full border border-[#FBF8F3]/25 bg-[#1B1612]/80 px-3 py-1 text-[11px] font-medium text-[#FBF8F3]/80 backdrop-blur-sm">
-                        Illustrative interior
-                      </span>
-                    )}
                   </div>
                 </div>
 

@@ -28,13 +28,23 @@ export default function DoctorsPage() {
               key={doc.id}
               className="flex flex-col rounded-[28px] border border-[#1B1612]/10 bg-[#F3EBDF]/50 p-6"
             >
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-[18px] bg-[#F3EBDF]">
+              <div
+                className={`relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-[18px] bg-[#F3EBDF] ${
+                  doc.id === "doc-03" ? "mx-auto max-w-[854px]" : ""
+                }`}
+              >
                 <Image
                   src={doc.image}
                   alt={doc.imageAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover object-top"
+                  className={`object-cover ${
+                    doc.id === "doc-01"
+                      ? "object-[50%_24%]"
+                      : doc.id === "doc-02"
+                        ? "object-[50%_20%]"
+                        : "object-[50%_22%]"
+                  }`}
                 />
               </div>
 

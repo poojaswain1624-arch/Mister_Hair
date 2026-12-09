@@ -10,7 +10,7 @@ export function BeforeAfterSlider({
   item: ResultCase & { needsRealPhoto?: boolean };
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [percent, setPercent] = useState(52);
+  const [percent, setPercent] = useState(50);
   const [dragging, setDragging] = useState(false);
 
   const updateFromClientX = useCallback((clientX: number) => {
@@ -75,7 +75,7 @@ export function BeforeAfterSlider({
           alt={item.afterAlt}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover object-top"
+          className="object-cover object-[50%_20%] scale-[1.22] origin-[90%_95%]"
         />
 
         <div
@@ -87,7 +87,7 @@ export function BeforeAfterSlider({
             alt={item.beforeAlt}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover object-top"
+            className="object-cover object-[50%_20%] scale-[1.22] origin-[90%_95%]"
           />
         </div>
 
