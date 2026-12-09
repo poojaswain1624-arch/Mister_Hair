@@ -29,15 +29,15 @@ export default function TreatmentsPage() {
               href={`/treatments/${t.slug}`}
               className="group flex flex-col rounded-[24px] border border-[#1B1612]/10 bg-[#F3EBDF]/55 p-5 transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:border-[#A44E24]/40 hover:bg-[#F3EBDF]"
             >
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-[16px] bg-[#1B1612]">
+              <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[14px] bg-[#1B1612]">
                 <Image
                   src={t.image}
                   alt={t.imageAlt}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-[#FBF8F3]/90 px-2.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#1B1612]">
+                <span className="absolute left-3 top-3 rounded-full bg-[#FBF8F3]/90 px-2.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#1B1612]">
                   {t.number}
                 </span>
               </div>
