@@ -413,7 +413,7 @@ export const siteData = {
         "Direct implanter-pen placement controlling depth, direction, and angle in a single motion.",
       sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-02.webp",
-      imageAlt: "DHI Implanter clinical procedure placeholder",
+      imageAlt: "Illustrative DHI implanter hair restoration procedure",
       overview:
         "Direct Hair Implantation uses fine Choi-style implanter pens to place harvested follicular units directly into the recipient zone, minimizing out-of-body handling and allowing high-precision placement between existing native hairs.",
       protocolNote:
@@ -458,7 +458,7 @@ export const siteData = {
         "Single-hair follicular artistry restoring facial symmetry, jawline density, or brow arches.",
       sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-03.webp",
-      imageAlt: "Beard and Eyebrow Transplant placeholder",
+      imageAlt: "Illustrative beard and eyebrow transplant procedure",
       overview:
         "Facial hair grows at acute skin-hugging angles and requires strictly single-hair follicular units. Our surgical team isolates single-hair grafts and calibrates flat exit angles for seamless beard patches, moustache gaps, or eyebrow restoration.",
       protocolNote:
@@ -503,7 +503,7 @@ export const siteData = {
         "Autologous platelet concentrates targeting early miniaturisation and post-surgical healing.",
       sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-04.webp",
-      imageAlt: "PRP and Growth Factors regenerative therapy placeholder",
+      imageAlt: "Illustrative PRP and growth factors scalp therapy",
       overview:
         "Platelet-Rich Plasma (PRP) concentrates your own platelets via closed-system centrifugation, delivering endogenous growth factors to the perifollicular dermis to support hair shaft calibre and complement medical or surgical plans.",
       protocolNote:
@@ -547,7 +547,7 @@ export const siteData = {
         "Evidence-based topical and oral prescriptions calibrated after bloodwork and trichoscopy.",
       sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-05.webp",
-      imageAlt: "Hair Fall Medical Therapy consultation placeholder",
+      imageAlt: "Illustrative hair fall medical therapy application",
       overview:
         "Surgery alone cannot halt progressive native hair thinning. Our physicians establish individualized medical regimens—combining targeted topical formulations, oral therapies where clinically appropriate, and nutritional correction—monitored via serial trichoscopy.",
       protocolNote:
@@ -591,7 +591,7 @@ export const siteData = {
         "High-magnification digital mapping of follicular density, shaft calibre, and donor reserve.",
       sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-06.webp",
-      imageAlt: "Trichoscopy Scalp Analysis imaging placeholder",
+      imageAlt: "Illustrative trichoscopy scalp analysis imaging",
       overview:
         "Digital trichoscopy turns subjective hair-loss impressions into quantitative baseline data. We capture calibrated micro-photographs across frontal, mid-scalp, vertex, and occipital zones to measure hairs per follicular unit and miniaturisation percentage.",
       protocolNote:
@@ -634,7 +634,7 @@ export const siteData = {
         "Targeted follicular camouflage for linear strip scars, trauma scars, or previous procedures.",
       sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-07.webp",
-      imageAlt: "Scar Repair Transplant clinical placeholder",
+      imageAlt: "Illustrative scar repair hair transplant procedure",
       overview:
         "Scar tissue has altered vascularity and dermal elasticity, demanding conservative graft spacing and careful depth selection. We restore coverage across old FUT strip scars, neurosurgical incisions, or suboptimal prior transplants.",
       protocolNote:
@@ -678,7 +678,7 @@ export const siteData = {
         "Diagnostic-first pathways for widening parts, temple traction loss, and diffuse thinning.",
       sessionsDowntime: "Confirmed at consultation",
       image: "/assets/treatment-08.webp",
-      imageAlt: "Hair Loss in Women clinical consultation placeholder",
+      imageAlt: "Illustrative hair loss treatment in women",
       overview:
         "Female hair loss frequently overlaps hormonal shifts, iron depletion, traction alopecia, and female-pattern miniaturisation. Our clinicians prioritize root-cause blood and trichoscopy diagnostics before recommending unshaven surgical or medical care.",
       protocolNote:
