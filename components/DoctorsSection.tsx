@@ -64,10 +64,6 @@ export function DoctorsSection() {
                 <p className="mt-2 text-sm font-medium text-[#1B1612]/80">
                   {doc.qualification}
                 </p>
-                <div className="mt-4 space-y-1 border-t border-[#1B1612]/10 pt-4 text-xs text-[#1B1612]/70">
-                  <p>{doc.registrationNumber}</p>
-                  <p>{doc.yearsExperience}</p>
-                </div>
               </div>
             </article>
           ))}
