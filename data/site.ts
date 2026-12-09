@@ -747,7 +747,7 @@ export const siteData = {
         "Magnified scalp and hair-shaft imaging to evaluate follicular density, miniaturisation, and donor reserve before planning.",
       clinicalRole:
         "Establishes cause diagnosis and donor suitability prior to treatment.",
-      image: "/assets/tech-01.webp",
+      image: "/assets/tech-03.webp",
       imageAlt: "Illustrative imagery of digital scalp trichoscopy",
     },
     {
@@ -758,7 +758,7 @@ export const siteData = {
         "Autologous platelet-rich plasma prepared from your own blood sample to support thinning follicles and post-surgical healing.",
       clinicalRole:
         "Supports existing follicles in suitable candidates.",
-      image: "/assets/tech-03.webp",
+      image: "/assets/tech-04.webp",
       imageAlt: "Illustrative imagery of PRP preparation",
     },
     {
@@ -769,7 +769,7 @@ export const siteData = {
         "Concentrated growth factors derived from your blood sample to nourish scalp follicles as a non-surgical option.",
       clinicalRole:
         "Non-surgical regenerative option discussed during consultation.",
-      image: "/assets/tech-02.webp",
+      image: "/assets/tech-05.webp",
       imageAlt: "Illustrative imagery of growth factor concentrate",
     },
     {
@@ -780,7 +780,7 @@ export const siteData = {
         "Targeted regenerative scalp therapy evaluated alongside medical treatment for eligible hair-thinning cases.",
       clinicalRole:
         "Recommended only when clinically appropriate after diagnosis.",
-      image: "/assets/tech-03.webp",
+      image: "/assets/tech-06.webp",
       imageAlt: "Illustrative imagery of exosome scalp therapy",
     },
   ] satisfies TechnologyItem[],
