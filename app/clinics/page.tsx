@@ -36,27 +36,13 @@ export default function ClinicsPage() {
                   idx === 0 ? "lg:col-span-6 lg:aspect-auto lg:min-h-[320px]" : ""
                 }`}
               >
-                {clinic.isRealPhoto ? (
-                  <Image
-                    src={clinic.image}
-                    alt={clinic.imageAlt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center border border-dashed border-[#E7B58C]/25 p-6 text-center">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E7B58C]">
-                      [REAL PHOTO NEEDED]
-                    </p>
-                    <p className="mt-2 font-display text-lg font-medium text-[#FBF8F3]">
-                      {clinic.name}
-                    </p>
-                    <p className="mt-1 text-xs text-[#FBF8F3]/60">
-                      Clinic interior & reception photo pending
-                    </p>
-                  </div>
-                )}
+                <Image
+                  src={clinic.image}
+                  alt={clinic.imageAlt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                />
                 <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                   {clinic.isFlagship && (
                     <span className="rounded-full bg-[#A44E24] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF8F3]">
@@ -66,6 +52,11 @@ export default function ClinicsPage() {
                   <span className="rounded-full border border-[#E7B58C]/35 bg-[#1B1612]/80 px-3 py-1 text-xs text-[#E7B58C]">
                     {clinic.hours}
                   </span>
+                  {!clinic.isRealPhoto && (
+                    <span className="rounded-full border border-[#FBF8F3]/25 bg-[#1B1612]/80 px-3 py-1 text-[11px] font-medium text-[#FBF8F3]/80 backdrop-blur-sm">
+                      Illustrative interior
+                    </span>
+                  )}
                 </div>
               </div>
 
