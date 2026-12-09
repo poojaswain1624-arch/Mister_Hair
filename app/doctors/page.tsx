@@ -63,18 +63,6 @@ export default function DoctorsPage() {
                 </p>
 
                 <dl className="mt-6 space-y-2 border-t border-[#1B1612]/10 pt-4 text-xs text-[#1B1612]/75">
-                  <div className="flex justify-between gap-4">
-                    <dt className="font-semibold text-[#1B1612]">Registration</dt>
-                    <dd>{doc.registrationNumber}</dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="font-semibold text-[#1B1612]">Experience</dt>
-                    <dd>{doc.yearsExperience}</dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="font-semibold text-[#1B1612]">Primary Clinic</dt>
-                    <dd>{doc.clinic}</dd>
-                  </div>
                   <div className="pt-1">
                     <dt className="font-semibold text-[#1B1612]">Clinical Focus</dt>
                     <dd className="mt-0.5">{doc.focus}</dd>
