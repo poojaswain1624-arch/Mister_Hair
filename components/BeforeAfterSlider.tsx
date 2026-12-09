@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { ResultCase } from "@/data/site";
 
@@ -17,39 +17,51 @@ export function BeforeAfterSlider({
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
     const raw = ((clientX - rect.left) / rect.width) * 100;
-    setPercent(Math.max(4, Math.min(96, Math.round(raw))));
+    setPercent(Math.max(0, Math.min(100, Math.round(raw))));
   }, []);
 
+  useEffect(() => {
+    if (!dragging) return;
+
+    const onPointerMove = (e: PointerEvent) => {
+      updateFromClientX(e.clientX);
+    };
+    const onPointerUp = () => {
+      setDragging(false);
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [dragging, updateFromClientX]);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
+    e.preventDefault();
     setDragging(true);
     updateFromClientX(e.clientX);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    updateFromClientX(e.clientX);
-  };
-
-  const handlePointerUp = () => {
-    setDragging(false);
-  };
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const step = e.shiftKey ? 10 : 3;
+    const step = e.shiftKey ? 10 : 4;
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      setPercent((p) => Math.max(4, p - step));
+      setPercent((p) => Math.max(0, p - step));
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      setPercent((p) => Math.min(96, p + step));
+      setPercent((p) => Math.min(100, p + step));
     } else if (e.key === "Home") {
       e.preventDefault();
-      setPercent(4);
+      setPercent(0);
     } else if (e.key === "End") {
       e.preventDefault();
-      setPercent(96);
+      setPercent(100);
     }
   };
 
@@ -60,13 +72,11 @@ export function BeforeAfterSlider({
         role="slider"
         tabIndex={0}
         aria-label={`Before and after comparison for ${item.procedure}. Use left and right arrow keys or drag to compare.`}
-        aria-valuemin={4}
-        aria-valuemax={96}
+        aria-valuemin={0}
+        aria-valuemax={100}
         aria-valuenow={percent}
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onDragStart={(e) => e.preventDefault()}
         onKeyDown={handleKeyDown}
         className="relative aspect-[4/3] w-full cursor-ew-resize select-none overflow-hidden rounded-[18px] bg-[#1B1612] touch-none"
       >
@@ -74,27 +84,37 @@ export function BeforeAfterSlider({
           src={item.afterImage}
           alt={item.afterAlt}
           fill
+          draggable={false}
           sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover object-[50%_20%] scale-[1.22] origin-[90%_95%]"
+          className="pointer-events-none select-none object-cover object-[50%_25%] scale-[1.10]"
         />
 
         <div
-          className="absolute inset-0 overflow-hidden"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
           style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
         >
           <Image
             src={item.beforeImage}
             alt={item.beforeAlt}
             fill
+            draggable={false}
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover object-[50%_20%] scale-[1.22] origin-[90%_95%]"
+            className="pointer-events-none select-none object-cover object-[50%_25%] scale-[1.10]"
           />
         </div>
 
-        <span className="pointer-events-none absolute left-4 top-4 rounded-full border border-[#FBF8F3]/25 bg-[#1B1612]/80 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#FBF8F3] backdrop-blur-sm">
+        <span
+          className={`pointer-events-none absolute left-4 top-4 rounded-full border border-[#FBF8F3]/25 bg-[#1B1612]/80 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#FBF8F3] backdrop-blur-sm transition-opacity duration-200 ${
+            percent < 12 ? "opacity-0" : "opacity-100"
+          }`}
+        >
           BEFORE
         </span>
-        <span className="pointer-events-none absolute right-4 top-4 rounded-full border border-[#E7B58C]/40 bg-[#A44E24]/90 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#FBF8F3] backdrop-blur-sm">
+        <span
+          className={`pointer-events-none absolute right-4 top-4 rounded-full border border-[#E7B58C]/40 bg-[#A44E24]/90 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#FBF8F3] backdrop-blur-sm transition-opacity duration-200 ${
+            percent > 88 ? "opacity-0" : "opacity-100"
+          }`}
+        >
           AFTER
         </span>
 
