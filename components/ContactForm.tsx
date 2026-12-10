@@ -64,8 +64,11 @@ export function ContactForm() {
         </div>
       )}
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
+      <div
+        key={state.status === "success" ? `reset-${state.submittedAt}` : "fields"}
+        className="grid gap-5 sm:grid-cols-2"
+      >
+        <div>
           <label
             htmlFor="contact-name"
             className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1612]"
@@ -78,12 +81,37 @@ export function ContactForm() {
             type="text"
             required
             autoComplete="name"
+            defaultValue={state.values?.name ?? ""}
             placeholder="Your full name"
             className="mt-2 w-full rounded-[16px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3.5 text-sm text-[#1B1612] placeholder:text-[#1B1612]/40"
           />
           {state.fieldErrors?.name && (
             <p className="mt-1.5 text-xs text-red-800">
               {state.fieldErrors.name}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="contact-email"
+            className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1612]"
+          >
+            Email *
+          </label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            defaultValue={state.values?.email ?? ""}
+            placeholder="you@example.com"
+            className="mt-2 w-full rounded-[16px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3.5 text-sm text-[#1B1612] placeholder:text-[#1B1612]/40"
+          />
+          {state.fieldErrors?.email && (
+            <p className="mt-1.5 text-xs text-red-800">
+              {state.fieldErrors.email}
             </p>
           )}
         </div>
@@ -101,6 +129,7 @@ export function ContactForm() {
             type="tel"
             required
             autoComplete="tel"
+            defaultValue={state.values?.phone ?? ""}
             placeholder="+91 73386 71338"
             className="mt-2 w-full rounded-[16px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3.5 text-sm text-[#1B1612] placeholder:text-[#1B1612]/40"
           />
@@ -124,6 +153,7 @@ export function ContactForm() {
             type="date"
             min={todayIso}
             required
+            defaultValue={state.values?.date ?? ""}
             className="mt-2 w-full rounded-[16px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3.5 text-sm text-[#1B1612]"
           />
           {state.fieldErrors?.date && (
@@ -144,7 +174,7 @@ export function ContactForm() {
             id="contact-concern"
             name="concern"
             required
-            defaultValue=""
+            defaultValue={state.values?.concern ?? ""}
             className="mt-2 w-full rounded-[16px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3.5 text-sm text-[#1B1612]"
           >
             <option value="" disabled>
@@ -174,7 +204,7 @@ export function ContactForm() {
             id="contact-clinic"
             name="preferredClinic"
             required
-            defaultValue=""
+            defaultValue={state.values?.preferredClinic ?? ""}
             className="mt-2 w-full rounded-[16px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3.5 text-sm text-[#1B1612]"
           >
             <option value="" disabled>
