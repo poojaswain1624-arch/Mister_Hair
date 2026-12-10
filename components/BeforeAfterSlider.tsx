@@ -86,7 +86,7 @@ export function BeforeAfterSlider({
           fill
           draggable={false}
           sizes="(max-width: 768px) 100vw, 50vw"
-          className="pointer-events-none select-none object-cover object-[50%_25%] scale-[1.10]"
+          className="pointer-events-none select-none object-cover object-top"
         />
 
         <div
@@ -99,7 +99,7 @@ export function BeforeAfterSlider({
             fill
             draggable={false}
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="pointer-events-none select-none object-cover object-[50%_25%] scale-[1.10]"
+            className="pointer-events-none select-none object-cover object-top"
           />
         </div>
 
