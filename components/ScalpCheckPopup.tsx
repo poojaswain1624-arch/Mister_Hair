@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const idleDelayMs = 5_000;
 const scalpCheckUrl = "https://appointment.misterhair.in/scalp-check/";
@@ -8,6 +8,7 @@ const activityEvents = ["pointermove", "pointerdown", "keydown", "wheel", "touch
 
 export function ScalpCheckPopup() {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [showScalpCheck, setShowScalpCheck] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -38,6 +39,7 @@ export function ScalpCheckPopup() {
       }
 
       dialog?.showModal();
+      setShowScalpCheck(true);
       listeners.abort();
       window.clearTimeout(idleTimer);
     }
@@ -76,38 +78,37 @@ export function ScalpCheckPopup() {
       id="scalp-check-popup"
       ref={dialogRef}
       aria-labelledby="scalp-check-title"
-      aria-describedby="scalp-check-description"
       data-lenis-prevent
+      onClose={() => setShowScalpCheck(false)}
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-[24px] border border-ink/10 bg-cream text-ink shadow-2xl backdrop:bg-ink/65"
+      className="m-auto h-[min(46rem,calc(100dvh-1rem))] max-h-none w-[calc(100%-1rem)] max-w-3xl overflow-hidden rounded-[20px] border border-cream/15 bg-[#0B0A09] text-cream shadow-2xl backdrop:bg-ink/65 sm:h-[min(46rem,calc(100dvh-2rem))] sm:w-[calc(100%-2rem)]"
     >
-      <div className="relative p-6 sm:p-8">
-        <button
-          type="button"
-          aria-label="Close scalp check"
-          onClick={() => dialogRef.current?.close()}
-          className="absolute right-4 top-4 flex size-10 cursor-pointer items-center justify-center rounded-full border border-ink/15 hover:bg-sand"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4 4l8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </button>
-
-        <h2 id="scalp-check-title" className="pr-10 text-3xl font-medium leading-tight sm:text-4xl">
-          Check your scalp in two minutes
-        </h2>
-        <p id="scalp-check-description" className="mt-3 text-sm leading-relaxed text-ink/75">
-          Answer nine questions about your hair and scalp to get a hair health score and suggested next steps.
-        </p>
-        <a
-          href={scalpCheckUrl}
-          onClick={() => dialogRef.current?.close()}
-          className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream hover:bg-copper"
-        >
-          Start scalp check
-        </a>
+      <div className="flex h-full flex-col">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-cream/15 px-4 py-2">
+          <h2 id="scalp-check-title" className="text-lg font-medium">
+            Scalp check
+          </h2>
+          <button
+            type="button"
+            aria-label="Close scalp check"
+            onClick={() => dialogRef.current?.close()}
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-cream/20 hover:bg-cream/10"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4l8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+        {showScalpCheck && (
+          <iframe
+            src={scalpCheckUrl}
+            title="Mister Hair scalp check questionnaire"
+            sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+            className="block min-h-0 w-full flex-1 border-0"
+          />
+        )}
       </div>
     </dialog>
   );
