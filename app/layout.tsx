@@ -7,6 +7,7 @@ import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileWhatsAppFab } from "@/components/MobileWhatsAppFab";
+import { ScalpCheckPopup } from "@/components/ScalpCheckPopup";
 
 const fraunces = localFont({
   src: [
@@ -102,6 +103,7 @@ export default function RootLayout({
           <main id="main-content">{children}</main>
           <Footer />
           <MobileWhatsAppFab />
+          <ScalpCheckPopup />
         </SmoothScrollProvider>
       </body>
     </html>
