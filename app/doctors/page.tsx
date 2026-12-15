@@ -30,7 +30,7 @@ export default function DoctorsPage() {
             >
               <div
                 className={`relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-[18px] bg-[#F3EBDF] ${
-                  doc.id === "doc-03" ? "mx-auto max-w-[854px]" : ""
+                  doc.id === "doc-03" ? "mx-auto max-w-[768px]" : ""
                 }`}
               >
                 <Image
@@ -43,7 +43,7 @@ export default function DoctorsPage() {
                       ? "object-[50%_24%]"
                       : doc.id === "doc-02"
                         ? "object-[50%_20%]"
-                        : "object-[50%_22%]"
+                        : "object-[50%_20%]"
                   }`}
                 />
               </div>
