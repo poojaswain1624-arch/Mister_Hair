@@ -136,7 +136,7 @@ export const siteData = {
       { label: "Doctors", href: "/doctors" },
       { label: "Clinics", href: "/clinics" },
       { label: "Pricing", href: "/pricing" },
-      // { label: "Blog", href: "/blog" },
+      { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
     ],
     ctaLabel: "Book a consultation",
