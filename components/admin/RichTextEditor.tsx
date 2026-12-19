@@ -7,6 +7,7 @@ import LinkExtension from "@tiptap/extension-link";
 import ImageExtension from "@tiptap/extension-image";
 import Underline from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
+import { uploadAdminMediaFile } from "@/lib/client-upload";
 import {
   Bold,
   Heading2,
@@ -82,21 +83,18 @@ export function RichTextEditor({
       "Clinical illustration";
     setUploadingImage(true);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("altText", altText);
-      fd.append("folder", "blog");
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-      const data = (await res.json()) as { asset?: { url: string; altText: string }; error?: string };
-      if (!res.ok || !data.asset) {
-        alert(data.error || "Image upload failed.");
-        return;
-      }
+      const asset = await uploadAdminMediaFile({
+        file,
+        altText,
+        folder: "blog",
+      });
       editor
         .chain()
         .focus()
-        .setImage({ src: data.asset.url, alt: data.asset.altText || altText })
+        .setImage({ src: asset.url, alt: asset.altText || altText })
         .run();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Image upload failed.");
     } finally {
       setUploadingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

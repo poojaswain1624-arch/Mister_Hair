@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ContentStatus } from "@prisma/client";
 import { ArrowLeft, CalendarClock, Eye, History, RotateCcw, Upload } from "lucide-react";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { uploadAdminMediaFile } from "@/lib/client-upload";
 import { slugify } from "@/lib/sanitize";
 
 export interface EditorRevision {
@@ -107,26 +108,24 @@ export function BlogEditorForm({
     setUploadingCover(true);
     setMessage(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("altText", featuredImageAlt || title || file.name);
-      fd.append("folder", "blog");
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-      const data = (await res.json()) as {
-        asset?: { id: string; url: string; altText: string };
-        error?: string;
-      };
-      if (!res.ok || !data.asset) {
-        setMessage({ type: "err", text: data.error || "Cover upload failed." });
-        return;
-      }
-      setFeaturedMediaId(data.asset.id);
-      setFeaturedImageUrl(data.asset.url);
-      if (!featuredImageAlt) setFeaturedImageAlt(data.asset.altText);
-      if (!ogImageUrl) setOgImageUrl(data.asset.url);
+      const asset = await uploadAdminMediaFile({
+        file,
+        altText: featuredImageAlt || title || file.name,
+        folder: "blog",
+      });
+      setFeaturedMediaId(asset.id);
+      setFeaturedImageUrl(asset.url);
+      if (!featuredImageAlt) setFeaturedImageAlt(asset.altText);
+      if (!ogImageUrl) setOgImageUrl(asset.url);
       setMessage({ type: "ok", text: "Featured image uploaded to Supabase Media." });
+    } catch (err) {
+      setMessage({
+        type: "err",
+        text: err instanceof Error ? err.message : "Cover upload failed.",
+      });
     } finally {
       setUploadingCover(false);
+      e.target.value = "";
     }
   };
 

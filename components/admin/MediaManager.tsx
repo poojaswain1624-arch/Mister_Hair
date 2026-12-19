@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, Copy, Trash2, Upload } from "lucide-react";
+import { uploadAdminMediaFile } from "@/lib/client-upload";
 
 export interface MediaAssetItem {
   id: string;
@@ -38,41 +39,27 @@ export function MediaManager({
     setUploading(true);
     setFeedback(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("altText", altText || file.name.replace(/\.[^.]+$/, ""));
-      fd.append("folder", "blog");
-
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-      const data = (await res.json()) as {
-        asset?: {
-          id: string;
-          url: string;
-          filename: string;
-          mimeType: string;
-          sizeBytes: number;
-          altText: string;
-          folder: string;
-          createdAt: string;
-        };
-        error?: string;
-      };
-
-      if (!res.ok || !data.asset) {
-        setFeedback({ type: "err", text: data.error || "Upload failed." });
-        return;
-      }
+      const asset = await uploadAdminMediaFile({
+        file,
+        altText: altText || file.name.replace(/\.[^.]+$/, ""),
+        folder: "blog",
+      });
 
       setAssets((prev) => [
         {
-          ...data.asset!,
+          ...asset,
           usageCount: 0,
-          createdAt: new Date(data.asset!.createdAt).toLocaleDateString("en-IN"),
+          createdAt: new Date(asset.createdAt).toLocaleDateString("en-IN"),
         },
         ...prev,
       ]);
       setAltText("");
-      setFeedback({ type: "ok", text: `Uploaded ${data.asset.filename}.` });
+      setFeedback({ type: "ok", text: `Uploaded ${asset.filename}.` });
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        text: err instanceof Error ? err.message : "Upload failed.",
+      });
     } finally {
       setUploading(false);
       e.target.value = "";
