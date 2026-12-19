@@ -7,14 +7,16 @@ import { useRouter } from "next/navigation";
 export function AdminLoginForm({
   hasPendingSetup,
   defaultEmail,
+  initialError,
 }: {
   hasPendingSetup: boolean;
   defaultEmail?: string;
+  initialError?: string;
 }) {
   const router = useRouter();
   const [email, setEmail] = useState(defaultEmail ?? "");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError ?? "");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {

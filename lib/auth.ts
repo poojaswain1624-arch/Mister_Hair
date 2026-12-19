@@ -11,7 +11,13 @@ export interface SessionPayload {
 }
 
 function getAuthSecret(): string {
-  const secret = process.env.AUTH_SECRET?.trim();
+  let secret = process.env.AUTH_SECRET?.trim() ?? "";
+  if (
+    (secret.startsWith('"') && secret.endsWith('"')) ||
+    (secret.startsWith("'") && secret.endsWith("'"))
+  ) {
+    secret = secret.slice(1, -1).trim();
+  }
   if (!secret || secret.length < 16) {
     throw new Error("AUTH_SECRET is missing or shorter than 16 characters.");
   }
