@@ -1,29 +1,33 @@
 import Link from "next/link";
 import Image from "next/image";
-import { siteData } from "@/data/site";
 import { buildMetadata } from "@/lib/seo";
+import { getPublishedBlogPosts } from "@/lib/blog-service";
 import { PageHero } from "@/components/PageHero";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
+
+export const revalidate = 60;
 
 export const metadata = buildMetadata({
   title: "Blog & Clinical Journal",
   description:
-    "Doctor-authored guides on digital trichoscopy, FUE vs DHI hair transplantation, and 12-month follicle regrowth timelines.",
+    "Doctor-authored guides on digital trichoscopy, FUE vs DHI hair transplantation, and follicle regrowth timelines.",
   path: "/blog",
 });
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await getPublishedBlogPosts();
+
   return (
     <>
       <PageHero
         eyebrow="CLINICAL JOURNAL"
         title="Reading hair biology without marketing jargon."
-        description="Educational articles reviewed by the Mister Hair medical team. Items marked [VERIFY] indicate clinical thresholds to review against your regional guidelines."
+        description="Educational articles reviewed by the Mister Hair medical team on hair loss diagnosis, restoration options, and recovery."
       />
 
       <section className="bg-[#FBF8F3] py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 sm:px-8 md:grid-cols-3">
-          {siteData.blog.map((post) => (
+          {posts.map((post) => (
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}

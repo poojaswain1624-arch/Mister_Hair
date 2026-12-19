@@ -1,0 +1,259 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id                String             @id @default(cuid())
+  email             String             @unique
+  name              String
+  passwordHash      String
+  isActive          Boolean            @default(true)
+  sessionVersion    Int                @default(1)
+  lastLoginAt       DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  roles             UserRole[]
+  auditLogs         AuditLog[]
+  authoredBlogs     BlogPost[]         @relation("BlogAuthor")
+  createdBlogs      BlogPost[]         @relation("BlogCreatedBy")
+  updatedBlogs      BlogPost[]         @relation("BlogUpdatedBy")
+  publishedBlogs    BlogPost[]         @relation("BlogPublishedBy")
+  revisions         BlogPostRevision[]
+  uploadedMedia     MediaAsset[]
+  createdRedirects  Redirect[]
+
+  @@index([email])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  createdAt   DateTime         @default(now())
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  resource    String
+  action      String
+  description String?
+  roles       RolePermission[]
+
+  @@unique([resource, action])
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  summary    String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model MediaAsset {
+  id           String       @id @default(cuid())
+  url          String
+  storageKey   String       @unique
+  bucket       String       @default("media")
+  filename     String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String       @default("")
+  caption      String?
+  credit       String?
+  consentRef   String?
+  folder       String       @default("blog")
+  uploadedById String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  uploadedBy   User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  blogFeatured BlogPost[]
+  usages       MediaUsage[]
+
+  @@index([folder, createdAt])
+}
+
+model MediaUsage {
+  id           String     @id @default(cuid())
+  mediaAssetId String
+  entityType   String
+  entityId     String
+  fieldName    String
+  mediaAsset   MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+
+  @@unique([mediaAssetId, entityType, entityId, fieldName])
+  @@index([entityType, entityId])
+}
+
+model SeoMetadata {
+  id              String     @id @default(cuid())
+  metaTitle       String?
+  metaDescription String?
+  canonicalUrl    String?
+  robotsIndex     Boolean    @default(true)
+  robotsFollow    Boolean    @default(true)
+  ogTitle         String?
+  ogDescription   String?
+  ogImageUrl      String?
+  schemaJson      Json?
+  sitemapEnabled  Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  blogPosts       BlogPost[]
+}
+
+model Redirect {
+  id          String    @id @default(cuid())
+  fromPath    String    @unique
+  toPath      String
+  statusCode  Int       @default(301)
+  isActive    Boolean   @default(true)
+  hitCount    Int       @default(0)
+  lastHitAt   DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([fromPath, isActive])
+}
+
+model BlogCategory {
+  id          String             @id @default(cuid())
+  name        String
+  slug        String             @unique
+  description String?
+  createdAt   DateTime           @default(now())
+  posts       BlogPostCategory[]
+}
+
+model BlogTag {
+  id        String        @id @default(cuid())
+  name      String
+  slug      String        @unique
+  createdAt DateTime      @default(now())
+  posts     BlogPostTag[]
+}
+
+model BlogPost {
+  id               String             @id @default(cuid())
+  slug             String             @unique
+  title            String
+  excerpt          String
+  contentHtml      String
+  contentJson      Json?
+  status           ContentStatus      @default(DRAFT)
+  readTime         String             @default("4 min read")
+  authorName       String             @default("Mister Hair Medical Team")
+  authorId         String?
+  featuredMediaId  String?
+  featuredImageUrl String?
+  featuredImageAlt String?
+  seoMetadataId    String?
+  previewToken     String?            @unique
+  previewExpiresAt DateTime?
+  publishedAt      DateTime?
+  scheduledFor     DateTime?
+  publishedById    String?
+  createdById      String?
+  updatedById      String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  author        User?              @relation("BlogAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdBy     User?              @relation("BlogCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy     User?              @relation("BlogUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  publishedBy   User?              @relation("BlogPublishedBy", fields: [publishedById], references: [id], onDelete: SetNull)
+  featuredMedia MediaAsset?        @relation(fields: [featuredMediaId], references: [id], onDelete: SetNull)
+  seoMetadata   SeoMetadata?       @relation(fields: [seoMetadataId], references: [id], onDelete: SetNull)
+  categories    BlogPostCategory[]
+  tags          BlogPostTag[]
+  revisions     BlogPostRevision[]
+
+  @@index([status, publishedAt])
+  @@index([scheduledFor])
+}
+
+model BlogPostCategory {
+  blogPostId String
+  categoryId String
+  blogPost   BlogPost     @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  category   BlogCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([blogPostId, categoryId])
+}
+
+model BlogPostTag {
+  blogPostId String
+  tagId      String
+  blogPost   BlogPost @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  tag        BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([blogPostId, tagId])
+}
+
+model BlogPostRevision {
+  id          String   @id @default(cuid())
+  blogPostId  String
+  version     Int
+  title       String
+  slug        String
+  excerpt     String
+  contentHtml String
+  contentJson Json?
+  seoSnapshot Json?
+  summary     String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  blogPost    BlogPost @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([blogPostId, version])
+  @@index([blogPostId, createdAt])
+}

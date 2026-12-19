@@ -3,11 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { siteData } from "@/data/site";
 import { getMedicalClinicJsonLd, getPhysiciansJsonLd } from "@/lib/seo";
-import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { MobileWhatsAppFab } from "@/components/MobileWhatsAppFab";
-import { ScalpCheckPopup } from "@/components/ScalpCheckPopup";
+import { SiteShell } from "@/components/SiteShell";
 
 const fraunces = localFont({
   src: [
@@ -92,19 +88,7 @@ export default function RootLayout({
             __html: JSON.stringify([clinicLd, ...physiciansLd]),
           }}
         />
-        <SmoothScrollProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#1B1612] focus:px-4 focus:py-2 focus:text-sm focus:text-[#FBF8F3]"
-          >
-            Skip to main content
-          </a>
-          <Header />
-          <main id="main-content">{children}</main>
-          <Footer />
-          <MobileWhatsAppFab />
-          <ScalpCheckPopup />
-        </SmoothScrollProvider>
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );
