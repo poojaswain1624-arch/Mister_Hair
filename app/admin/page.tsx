@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { ContentStatus } from "@prisma/client";
 import {
-  Building2,
   FilePlus2,
   FileText,
-  Images,
   Image as ImageIcon,
   Stethoscope,
   Syringe,
@@ -29,8 +27,6 @@ export default async function AdminDashboardPage({
     mediaCount,
     serviceCount,
     doctorCount,
-    branchCount,
-    resultCount,
     recentLogs,
   ] = await Promise.all([
     prisma.blogPost.count({ where: { status: ContentStatus.PUBLISHED } }),
@@ -40,8 +36,6 @@ export default async function AdminDashboardPage({
     prisma.mediaAsset.count(),
     prisma.service.count({ where: { status: ContentStatus.PUBLISHED } }),
     prisma.doctor.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.branch.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.resultCase.count({ where: { status: ContentStatus.PUBLISHED } }),
     prisma.auditLog.findMany({
       take: 10,
       orderBy: { createdAt: "desc" },
@@ -54,8 +48,6 @@ export default async function AdminDashboardPage({
     { label: "Draft & Review Blogs", value: draftCount, href: "/admin/blogs?status=DRAFT" },
     { label: "Published Treatments", value: serviceCount, href: "/admin/treatments" },
     { label: "Doctors & Surgeons", value: doctorCount, href: "/admin/doctors" },
-    { label: "Clinic Branches", value: branchCount, href: "/admin/branches" },
-    { label: "Before & After Cases", value: resultCount, href: "/admin/results" },
     { label: "Media Assets", value: mediaCount, href: "/admin/media" },
   ];
 
@@ -73,20 +65,6 @@ export default async function AdminDashboardPage({
       desc: "Manage surgeon portraits, qualifications, registration numbers, branches, and verification.",
       icon: Stethoscope,
       count: `${doctorCount} live`,
-    },
-    {
-      href: "/admin/branches",
-      title: "Clinic Branches",
-      desc: "Update branch addresses, phones, hours, Google Maps links, suites, and flagship badges.",
-      icon: Building2,
-      count: `${branchCount} live`,
-    },
-    {
-      href: "/admin/results",
-      title: "Before & After Gallery",
-      desc: "Upload unedited clinical comparisons and enforce written patient consent verification.",
-      icon: Images,
-      count: `${resultCount} live`,
     },
   ];
 
@@ -136,7 +114,7 @@ export default async function AdminDashboardPage({
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {stats.map((s) => (
             <Link
               key={s.label}
@@ -157,7 +135,7 @@ export default async function AdminDashboardPage({
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A44E24]">
             CLINIC CONTENT MODULES
           </p>
-          <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-3 grid gap-4 md:grid-cols-2">
             {clinicModules.map((mod) => {
               const Icon = mod.icon;
               return (
