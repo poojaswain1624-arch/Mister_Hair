@@ -1,4 +1,3 @@
-import { AdminModuleHeader } from "@/components/admin/AdminGuideBanner";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { TreatmentsManager } from "@/components/admin/TreatmentsManager";
 import { listAdminTreatments } from "@/lib/clinic-service";
@@ -14,19 +13,20 @@ export default async function AdminTreatmentsPage() {
   return (
     <>
       <AdminNav userName={admin.name} roleName={admin.roles[0] ?? "Staff"} />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <AdminModuleHeader
-          eyebrow="TREATMENTS & PROTOCOLS CMS"
-          title="Treatments & FAQs"
-          description="Manage every treatment card shown on your Homepage, Treatments directory, and individual treatment detail pages — including steps, candidacy points, recovery guidance, and FAQs."
-          liveHref="/treatments"
-          liveLabel="View Live Treatments Page"
-          steps={[
-            "Pick any treatment on the left list (or click + Add Treatment) to open it in the editor.",
-            "Update headings, procedure steps, FAQs, or upload a new photo — each box tells you where it shows live.",
-            "Set Status to Published and click Save Changes. Your live misterhair.in pages update immediately.",
-          ]}
-        />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A44E24]">
+            CLINICAL PROTOCOLS CMS
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-medium text-[#1B1612]">
+            Treatments &amp; FAQs
+          </h1>
+          <p className="mt-1 text-sm text-[#1B1612]/70">
+            Edit procedure overviews, candidacy criteria, steps, recovery guidance, and FAQs shown on{" "}
+            <span className="font-mono text-xs">/treatments</span> and{" "}
+            <span className="font-mono text-xs">/treatments/[slug]</span>.
+          </p>
+        </div>
 
         <TreatmentsManager
           initialTreatments={treatments}

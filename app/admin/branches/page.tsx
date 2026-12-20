@@ -1,4 +1,3 @@
-import { AdminModuleHeader } from "@/components/admin/AdminGuideBanner";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { BranchesManager } from "@/components/admin/BranchesManager";
 import { listAdminBranches } from "@/lib/clinic-service";
@@ -14,19 +13,19 @@ export default async function AdminBranchesPage() {
   return (
     <>
       <AdminNav userName={admin.name} roleName={admin.roles[0] ?? "Staff"} />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <AdminModuleHeader
-          eyebrow="CLINIC DIRECTORY CMS"
-          title="Clinic Branches & Locations"
-          description="Manage clinic branch addresses, opening hours, phone numbers, Google Maps links, and branch photos displayed on /clinics and in the Homepage dark showcase."
-          liveHref="/clinics"
-          liveLabel="View Live Clinics Page"
-          steps={[
-            "Select any clinic branch on the left (or search by city / branch name) or click + Add Branch.",
-            "Update address, phone, Google Maps directions link, or upload a verified on-site branch photo.",
-            "Mark Published and click Save Changes — flagship and top-ordered branches appear first.",
-          ]}
-        />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A44E24]">
+            CLINIC DIRECTORY CMS
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-medium text-[#1B1612]">
+            Clinic Branches &amp; Locations
+          </h1>
+          <p className="mt-1 text-sm text-[#1B1612]/70">
+            Update branch details, hours, directions links, and flagship photographs shown on{" "}
+            <span className="font-mono text-xs">/clinics</span> and the homepage.
+          </p>
+        </div>
 
         <BranchesManager initialBranches={branches} canManage={canManage} />
       </div>

@@ -1,4 +1,3 @@
-import { AdminModuleHeader } from "@/components/admin/AdminGuideBanner";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { ResultsManager } from "@/components/admin/ResultsManager";
 import {
@@ -22,19 +21,20 @@ export default async function AdminResultsPage() {
   return (
     <>
       <AdminNav userName={admin.name} roleName={admin.roles[0] ?? "Staff"} />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <AdminModuleHeader
-          eyebrow="PATIENT OUTCOMES CMS"
-          title="Before & After Gallery"
-          description="Manage interactive before/after comparison sliders shown on /results and the Homepage. Only unedited photos with signed patient consent can be published."
-          liveHref="/results"
-          liveLabel="View Live Results Gallery"
-          steps={[
-            "Select a case on the left (e.g. case-01) or click + Add Case to add a new comparison.",
-            "Upload both the Before and After photographs and confirm signed patient consent.",
-            "Choose Published and click Save Changes — the top 4 cases also feature on the Homepage.",
-          ]}
-        />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A44E24]">
+            CLINICAL OUTCOMES CMS
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-medium text-[#1B1612]">
+            Before &amp; After Gallery
+          </h1>
+          <p className="mt-1 text-sm text-[#1B1612]/70">
+            Manage unedited clinical comparisons shown on{" "}
+            <span className="font-mono text-xs">/results</span> and the homepage.
+            Written patient consent verification is enforced before publication.
+          </p>
+        </div>
 
         <ResultsManager
           initialResults={results}
