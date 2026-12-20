@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Building2,
   ExternalLink,
   FileText,
+  Images,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
@@ -36,6 +38,8 @@ export function AdminNav({
     { href: "/admin/blogs", label: "Blogs", icon: FileText, exact: false },
     { href: "/admin/treatments", label: "Treatments", icon: Syringe, exact: false },
     { href: "/admin/doctors", label: "Doctors", icon: Stethoscope, exact: false },
+    { href: "/admin/branches", label: "Branches", icon: Building2, exact: false },
+    { href: "/admin/results", label: "Results", icon: Images, exact: false },
     { href: "/admin/media", label: "Media", icon: ImageIcon, exact: false },
   ];
 
