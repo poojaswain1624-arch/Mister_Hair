@@ -1,8 +1,10 @@
 import Image from "next/image";
-import { getResolvedDoctors } from "@/lib/assets";
+import { getPublishedDoctors } from "@/lib/clinic-service";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
+
+export const revalidate = 60;
 
 export const metadata = buildMetadata({
   title: "Doctors",
@@ -11,8 +13,8 @@ export const metadata = buildMetadata({
   path: "/doctors",
 });
 
-export default function DoctorsPage() {
-  const doctors = getResolvedDoctors();
+export default async function DoctorsPage() {
+  const doctors = await getPublishedDoctors();
   return (
     <>
       <PageHero
@@ -30,7 +32,9 @@ export default function DoctorsPage() {
             >
               <div
                 className={`relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-[18px] bg-[#F3EBDF] ${
-                  doc.id === "doc-03" ? "mx-auto max-w-[768px]" : ""
+                  doc.id === "doc-03" || doc.name.includes("Chetan")
+                    ? "mx-auto max-w-[768px]"
+                    : ""
                 }`}
               >
                 <Image
@@ -39,11 +43,9 @@ export default function DoctorsPage() {
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className={`object-cover ${
-                    doc.id === "doc-01"
+                    doc.id === "doc-01" || doc.name.includes("Saranya")
                       ? "object-[50%_24%]"
-                      : doc.id === "doc-02"
-                        ? "object-[50%_20%]"
-                        : "object-[50%_20%]"
+                      : "object-[50%_20%]"
                   }`}
                 />
               </div>

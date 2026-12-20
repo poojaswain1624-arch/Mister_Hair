@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { siteData } from "@/data/site";
+import { getPublishedTreatments } from "@/lib/clinic-service";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
-export function TreatmentsGridSection() {
+export async function TreatmentsGridSection() {
+  const treatments = await getPublishedTreatments();
   return (
     <section
       id="treatments"
@@ -32,7 +33,7 @@ export function TreatmentsGridSection() {
           stagger={0.08}
           className="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {siteData.treatments.map((t) => (
+          {treatments.map((t) => (
             <Link
               key={t.slug}
               data-reveal

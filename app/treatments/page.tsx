@@ -1,9 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { siteData } from "@/data/site";
+import { getPublishedTreatments } from "@/lib/clinic-service";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
+
+export const revalidate = 60;
 
 export const metadata = buildMetadata({
   title: "Treatments",
@@ -12,7 +14,8 @@ export const metadata = buildMetadata({
   path: "/treatments",
 });
 
-export default function TreatmentsPage() {
+export default async function TreatmentsPage() {
+  const treatments = await getPublishedTreatments();
   return (
     <>
       <PageHero
@@ -23,7 +26,7 @@ export default function TreatmentsPage() {
 
       <section className="bg-[#FBF8F3] py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
-          {siteData.treatments.map((t) => (
+          {treatments.map((t) => (
             <Link
               key={t.slug}
               href={`/treatments/${t.slug}`}

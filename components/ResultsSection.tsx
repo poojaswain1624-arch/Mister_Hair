@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { siteData } from "@/data/site";
-import { getResolvedResults } from "@/lib/assets";
+import { getPublishedResults } from "@/lib/clinic-service";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
-export function ResultsSection() {
-  const results = getResolvedResults().slice(0, 4);
+export async function ResultsSection() {
+  const results = (await getPublishedResults()).slice(0, 4);
 
   return (
     <section className="border-t border-[#1B1612]/8 bg-[#F3EBDF] py-24 sm:py-32">

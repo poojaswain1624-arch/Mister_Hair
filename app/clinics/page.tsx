@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getResolvedClinics } from "@/lib/assets";
+import { getPublishedBranches } from "@/lib/clinic-service";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
+
+export const revalidate = 60;
 
 export const metadata = buildMetadata({
   title: "Clinics",
@@ -12,8 +14,8 @@ export const metadata = buildMetadata({
   path: "/clinics",
 });
 
-export default function ClinicsPage() {
-  const clinics = getResolvedClinics();
+export default async function ClinicsPage() {
+  const clinics = await getPublishedBranches();
   return (
     <>
       <PageHero

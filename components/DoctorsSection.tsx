@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getResolvedDoctors } from "@/lib/assets";
+import { getPublishedDoctors } from "@/lib/clinic-service";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
-export function DoctorsSection() {
-  const doctors = getResolvedDoctors();
+export async function DoctorsSection() {
+  const doctors = await getPublishedDoctors();
 
   return (
     <section className="border-t border-[#1B1612]/8 bg-[#FBF8F3] py-24 sm:py-32">
@@ -36,7 +36,9 @@ export function DoctorsSection() {
             >
               <div
                 className={`relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-[18px] bg-[#F3EBDF] ${
-                  doc.id === "doc-03" ? "mx-auto max-w-[768px]" : ""
+                  doc.id === "doc-03" || doc.name.includes("Chetan")
+                    ? "mx-auto max-w-[768px]"
+                    : ""
                 }`}
               >
                 <Image
@@ -45,11 +47,9 @@ export function DoctorsSection() {
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className={`object-cover ${
-                    doc.id === "doc-01"
+                    doc.id === "doc-01" || doc.name.includes("Saranya")
                       ? "object-[50%_24%]"
-                      : doc.id === "doc-02"
-                        ? "object-[50%_20%]"
-                        : "object-[50%_20%]"
+                      : "object-[50%_20%]"
                   }`}
                 />
               </div>

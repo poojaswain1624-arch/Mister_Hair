@@ -25,12 +25,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: route === "" ? 1.0 : 0.8,
     })),
-    ...siteData.treatments.map((t) => ({
-      url: `${baseUrl}/treatments/${t.slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
   ];
+
+  try {
+    const services = await prisma.service.findMany({
+      where: { status: ContentStatus.PUBLISHED },
+      select: { slug: true, updatedAt: true },
+    });
+    for (const srv of services) {
+      entries.push({
+        url: `${baseUrl}/treatments/${srv.slug}`,
+        lastModified: srv.updatedAt,
+        changeFrequency: "monthly",
+        priority: 0.7,
+      });
+    }
+  } catch {
+    for (const t of siteData.treatments) {
+      entries.push({
+        url: `${baseUrl}/treatments/${t.slug}`,
+        changeFrequency: "monthly",
+        priority: 0.7,
+      });
+    }
+  }
 
   try {
     const posts = await prisma.blogPost.findMany({

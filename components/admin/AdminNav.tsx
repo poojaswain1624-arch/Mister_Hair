@@ -3,7 +3,17 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, LogOut } from "lucide-react";
+import {
+  Building2,
+  ExternalLink,
+  FileText,
+  Images,
+  Image as ImageIcon,
+  LayoutDashboard,
+  LogOut,
+  Stethoscope,
+  Syringe,
+} from "lucide-react";
 
 export function AdminNav({
   userName,
@@ -24,9 +34,13 @@ export function AdminNav({
   };
 
   const links = [
-    { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-    { href: "/admin/blogs", label: "Blog Posts", icon: FileText, exact: false },
-    { href: "/admin/media", label: "Media Library", icon: ImageIcon, exact: false },
+    { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+    { href: "/admin/blogs", label: "Blogs", icon: FileText, exact: false },
+    { href: "/admin/treatments", label: "Treatments", icon: Syringe, exact: false },
+    { href: "/admin/doctors", label: "Doctors", icon: Stethoscope, exact: false },
+    { href: "/admin/branches", label: "Branches", icon: Building2, exact: false },
+    { href: "/admin/results", label: "Results", icon: Images, exact: false },
+    { href: "/admin/media", label: "Media", icon: ImageIcon, exact: false },
   ];
 
   return (
@@ -40,7 +54,7 @@ export function AdminNav({
             </span>
           </Link>
 
-          <nav aria-label="Admin navigation" className="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Admin navigation" className="flex flex-wrap items-center gap-1 sm:gap-1.5">
             {links.map((item) => {
               const active = item.exact
                 ? pathname === item.href
@@ -66,11 +80,11 @@ export function AdminNav({
 
         <div className="flex items-center gap-3">
           <Link
-            href="/blog"
+            href="/"
             target="_blank"
             className="hidden items-center gap-1.5 rounded-full border border-[#1B1612]/15 px-3 py-1.5 text-xs font-medium text-[#1B1612]/80 hover:border-[#A44E24] hover:text-[#A44E24] sm:inline-flex"
           >
-            <span>Live Blog</span>
+            <span>Live Site</span>
             <ExternalLink className="h-3 w-3" />
           </Link>
 

@@ -36,6 +36,7 @@ model User {
   revisions         BlogPostRevision[]
   uploadedMedia     MediaAsset[]
   createdRedirects  Redirect[]
+  branchScopes      UserBranchScope[]
 
   @@index([email])
 }
@@ -146,6 +147,9 @@ model SeoMetadata {
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
   blogPosts       BlogPost[]
+  branches        Branch[]
+  services        Service[]
+  doctors         Doctor[]
 }
 
 model Redirect {
@@ -256,4 +260,195 @@ model BlogPostRevision {
 
   @@unique([blogPostId, version])
   @@index([blogPostId, createdAt])
+}
+
+model Branch {
+  id            String            @id @default(cuid())
+  slug          String            @unique
+  name          String
+  city          String
+  state         String            @default("Karnataka")
+  country       String            @default("India")
+  isFlagship    Boolean           @default(false)
+  address       String
+  phone         String
+  email         String?
+  directionsUrl String
+  hours         String
+  suites        String
+  imageUrl      String
+  imageAlt      String
+  isRealPhoto   Boolean           @default(false)
+  sortOrder     Int               @default(0)
+  status        ContentStatus     @default(DRAFT)
+  publishedAt   DateTime?
+  seoMetadataId String?
+  createdById   String?
+  updatedById   String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  seoMetadata SeoMetadata?      @relation(fields: [seoMetadataId], references: [id], onDelete: SetNull)
+  services    BranchService[]
+  doctors     DoctorBranch[]
+  faqs        FAQAssociation[]
+  userScopes  UserBranchScope[]
+
+  @@index([status, sortOrder])
+}
+
+model Service {
+  id               String           @id @default(cuid())
+  slug             String           @unique
+  number           String           @default("01")
+  category         String
+  title            String
+  shortDescription String
+  sessionsDowntime String           @default("Confirmed at consultation")
+  imageUrl         String
+  imageAlt         String
+  overview         String
+  protocolNote     String           @default("")
+  candidacy        Json             @default("[]")
+  steps            Json             @default("[]")
+  recovery         String           @default("Confirmed at consultation")
+  sortOrder        Int              @default(0)
+  status           ContentStatus    @default(DRAFT)
+  publishedAt      DateTime?
+  seoMetadataId    String?
+  createdById      String?
+  updatedById      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  seoMetadata SeoMetadata?     @relation(fields: [seoMetadataId], references: [id], onDelete: SetNull)
+  branches    BranchService[]
+  doctors     DoctorService[]
+  faqs        FAQAssociation[]
+  results     ResultCase[]
+
+  @@index([status, sortOrder])
+}
+
+model Doctor {
+  id                  String          @id @default(cuid())
+  slug                String          @unique
+  name                String
+  displayName         String?
+  role                String
+  qualification       String          @default("Confirmed at consultation")
+  registrationNumber  String          @default("Confirmed at consultation")
+  yearsExperience     String          @default("Confirmed at consultation")
+  primaryClinicLabel  String          @default("Bengaluru")
+  focus               String
+  bio                 String
+  imageUrl            String
+  imageAlt            String
+  credentialsVerified Boolean         @default(false)
+  sortOrder           Int             @default(0)
+  status              ContentStatus   @default(DRAFT)
+  publishedAt         DateTime?
+  seoMetadataId       String?
+  createdById         String?
+  updatedById         String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  seoMetadata SeoMetadata?    @relation(fields: [seoMetadataId], references: [id], onDelete: SetNull)
+  branches    DoctorBranch[]
+  services    DoctorService[]
+  results     ResultCase[]
+
+  @@index([status, sortOrder])
+}
+
+model BranchService {
+  branchId  String
+  serviceId String
+  branch    Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([branchId, serviceId])
+}
+
+model DoctorBranch {
+  doctorId String
+  branchId String
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@id([doctorId, branchId])
+}
+
+model DoctorService {
+  doctorId  String
+  serviceId String
+  doctor    Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([doctorId, serviceId])
+}
+
+model ResultCase {
+  id                 String        @id @default(cuid())
+  code               String        @unique
+  procedure          String
+  monthsSinceSurgery String        @default("Documented follow-up")
+  grafts             String        @default("Planned around individual donor density")
+  doctorName         String        @default("Mister Hair Surgical Team")
+  doctorId           String?
+  serviceId          String?
+  note               String        @default("Published with written patient consent. Results vary.")
+  beforeImageUrl     String
+  afterImageUrl      String
+  beforeAlt          String
+  afterAlt           String
+  consentVerified    Boolean       @default(true)
+  consentRef         String?
+  sortOrder          Int           @default(0)
+  status             ContentStatus @default(DRAFT)
+  publishedAt        DateTime?
+  createdById        String?
+  updatedById        String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  doctor  Doctor?  @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@index([status, sortOrder])
+}
+
+model FAQ {
+  id           String           @id @default(cuid())
+  question     String
+  answer       String
+  sortOrder    Int              @default(0)
+  status       ContentStatus    @default(PUBLISHED)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  associations FAQAssociation[]
+}
+
+model FAQAssociation {
+  id        String   @id @default(cuid())
+  faqId     String
+  serviceId String?
+  branchId  String?
+  sortOrder Int      @default(0)
+  faq       FAQ      @relation(fields: [faqId], references: [id], onDelete: Cascade)
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  branch    Branch?  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId, sortOrder])
+  @@index([branchId, sortOrder])
+}
+
+model UserBranchScope {
+  userId   String
+  branchId String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@id([userId, branchId])
 }

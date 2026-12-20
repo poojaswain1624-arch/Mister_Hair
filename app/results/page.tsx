@@ -1,9 +1,11 @@
 import { siteData } from "@/data/site";
-import { getResolvedResults } from "@/lib/assets";
+import { getPublishedResults } from "@/lib/clinic-service";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
+
+export const revalidate = 60;
 
 export const metadata = buildMetadata({
   title: "Results",
@@ -12,8 +14,8 @@ export const metadata = buildMetadata({
   path: "/results",
 });
 
-export default function ResultsPage() {
-  const results = getResolvedResults();
+export default async function ResultsPage() {
+  const results = await getPublishedResults();
   return (
     <>
       <PageHero

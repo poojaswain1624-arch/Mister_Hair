@@ -36,7 +36,7 @@ export function ClinicsSection({
             href="/clinics"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#E7B58C] hover:underline underline-offset-4"
           >
-            Explore all 12 clinics <span aria-hidden="true">→</span>
+            Explore all {clinics.length || 12} clinics <span aria-hidden="true">→</span>
           </Link>
         </RevealOnScroll>
 

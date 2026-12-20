@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { siteData } from "@/data/site";
+import {
+  getPublishedTreatmentBySlug,
+  getPublishedTreatments,
+} from "@/lib/clinic-service";
 import { buildMetadata, getFaqJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { MagneticButton } from "@/components/MagneticButton";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
 
-export function generateStaticParams() {
-  return siteData.treatments.map((t) => ({ slug: t.slug }));
+export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const treatments = await getPublishedTreatments();
+  return treatments.map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({
@@ -18,7 +25,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const treatment = siteData.treatments.find((t) => t.slug === slug);
+  const treatment = await getPublishedTreatmentBySlug(slug);
   if (!treatment) {
     return buildMetadata({
       title: "Treatment Not Found",
@@ -39,11 +46,12 @@ export default async function TreatmentDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const treatment = siteData.treatments.find((t) => t.slug === slug);
+  const allTreatments = await getPublishedTreatments();
+  const treatment = allTreatments.find((t) => t.slug === slug);
   if (!treatment) notFound();
 
   const faqLd = getFaqJsonLd(treatment.faq);
-  const otherTreatments = siteData.treatments
+  const otherTreatments = allTreatments
     .filter((t) => t.slug !== treatment.slug)
     .slice(0, 3);
 

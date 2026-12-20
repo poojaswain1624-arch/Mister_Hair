@@ -1,6 +1,6 @@
 import { siteData } from "@/data/site";
 import { buildMetadata, getFaqJsonLd } from "@/lib/seo";
-import { getResolvedClinics } from "@/lib/assets";
+import { getPublishedBranches } from "@/lib/clinic-service";
 import { HomeScrollStory } from "@/components/HomeScrollStory";
 import { AboutSection } from "@/components/AboutSection";
 import { TreatmentsGridSection } from "@/components/TreatmentsGridSection";
@@ -11,6 +11,8 @@ import { DoctorsSection } from "@/components/DoctorsSection";
 import { ClinicsSection } from "@/components/ClinicsSection";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
 
+export const revalidate = 60;
+
 export const metadata = buildMetadata({
   title: siteData.brand.name,
   description:
@@ -18,9 +20,9 @@ export const metadata = buildMetadata({
   path: "/",
 });
 
-export default function HomePage() {
+export default async function HomePage() {
   const faqLd = getFaqJsonLd(siteData.faqs);
-  const resolvedClinics = getResolvedClinics();
+  const resolvedClinics = await getPublishedBranches();
 
   return (
     <>
