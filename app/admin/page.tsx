@@ -52,10 +52,11 @@ export default async function AdminDashboardPage({
   const stats = [
     { label: "Published Blogs", value: publishedCount, href: "/admin/blogs" },
     { label: "Draft & Review Blogs", value: draftCount, href: "/admin/blogs?status=DRAFT" },
-    { label: "Published Treatments", value: serviceCount, href: "/admin/treatments" },
-    { label: "Doctors & Surgeons", value: doctorCount, href: "/admin/doctors" },
-    { label: "Clinic Branches", value: branchCount, href: "/admin/branches" },
-    { label: "Before & After Cases", value: resultCount, href: "/admin/results" },
+    {
+      label: "Live Clinic Records",
+      value: serviceCount + doctorCount + branchCount + resultCount,
+      href: "/admin/treatments",
+    },
     { label: "Media Assets", value: mediaCount, href: "/admin/media" },
   ];
 
@@ -63,28 +64,32 @@ export default async function AdminDashboardPage({
     {
       href: "/admin/treatments",
       title: "Treatments & FAQs",
-      desc: "Edit procedure descriptions, candidacy lists, clinical steps, recovery guidance, and FAQs.",
+      desc: "Procedure overviews, candidacy bullets, step-by-step sequence, recovery guidance, and FAQs.",
+      updates: "Homepage grid, /treatments & /treatments/[slug]",
       icon: Syringe,
       count: `${serviceCount} live`,
     },
     {
       href: "/admin/doctors",
       title: "Doctors & Credentials",
-      desc: "Manage surgeon portraits, qualifications, registration numbers, branches, and verification.",
+      desc: "Surgeon portraits, degrees, registration numbers, branches, and verification badge.",
+      updates: "Homepage team section & /doctors",
       icon: Stethoscope,
       count: `${doctorCount} live`,
     },
     {
       href: "/admin/branches",
       title: "Clinic Branches",
-      desc: "Update branch addresses, phones, hours, Google Maps links, suites, and flagship badges.",
+      desc: "Branch addresses, phones, hours, Google Maps links, suites, and flagship badges.",
+      updates: "Homepage clinic showcase & /clinics",
       icon: Building2,
       count: `${branchCount} live`,
     },
     {
       href: "/admin/results",
       title: "Before & After Gallery",
-      desc: "Upload unedited clinical comparisons and enforce written patient consent verification.",
+      desc: "Unedited clinical slider comparisons with required written patient consent confirmation.",
+      updates: "Homepage results & /results gallery",
       icon: Images,
       count: `${resultCount} live`,
     },
@@ -180,6 +185,9 @@ export default async function AdminDashboardPage({
                     </h2>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#1B1612]/70">
                       {mod.desc}
+                    </p>
+                    <p className="mt-2.5 rounded-lg bg-[#F3EBDF]/65 px-2.5 py-1 text-[11px] font-medium text-[#1B1612]/75">
+                      Updates: {mod.updates}
                     </p>
                   </div>
                   <span className="mt-4 text-xs font-semibold text-[#A44E24]">
