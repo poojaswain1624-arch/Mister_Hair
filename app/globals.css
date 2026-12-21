@@ -37,6 +37,37 @@
   }
 }
 
+.cms-admin {
+  --cms-primary: #0F4C5C;
+  --cms-primary-hover: #0B3A46;
+  --cms-accent: #E36F47;
+  --cms-bg: #F6F8F9;
+  --cms-card: #FFFFFF;
+  --cms-border: #DDE3E7;
+  --cms-text: #16232B;
+  --cms-text-muted: #5B6B75;
+  --cms-success: #1F8A5B;
+  --cms-warning: #B7791F;
+  --cms-danger: #C53030;
+  background-color: var(--cms-bg);
+  color: var(--cms-text);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+.cms-admin h1,
+.cms-admin h2,
+.cms-admin h3,
+.cms-admin h4 {
+  font-family: var(--font-sans);
+  letter-spacing: -0.015em;
+}
+
+.cms-admin *:focus-visible {
+  outline: 2px solid var(--cms-primary);
+  outline-offset: 2px;
+}
+
 html:has(#scalp-check-popup[open]) {
   overflow: hidden;
 }
