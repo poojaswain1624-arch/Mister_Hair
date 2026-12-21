@@ -7,8 +7,6 @@ import {
   Globe,
   Images,
   Image as ImageIcon,
-  Inbox,
-  MessageSquareQuote,
   Stethoscope,
   Syringe,
 } from "lucide-react";
@@ -34,8 +32,6 @@ export default async function AdminDashboardPage({
     doctorCount,
     branchCount,
     resultCount,
-    testimonialCount,
-    enquiryCount,
     redirectCount,
     recentLogs,
   ] = await Promise.all([
@@ -48,8 +44,6 @@ export default async function AdminDashboardPage({
     prisma.doctor.count({ where: { status: ContentStatus.PUBLISHED } }),
     prisma.branch.count({ where: { status: ContentStatus.PUBLISHED } }),
     prisma.resultCase.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.testimonial.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.enquirySubmission.count(),
     prisma.redirect.count({ where: { isActive: true } }),
     prisma.auditLog.findMany({
       take: 10,
@@ -65,7 +59,7 @@ export default async function AdminDashboardPage({
     { label: "Doctors & Surgeons", value: doctorCount, href: "/admin/doctors" },
     { label: "Clinic Branches", value: branchCount, href: "/admin/branches" },
     { label: "Before & After Cases", value: resultCount, href: "/admin/results" },
-    { label: "Logged Enquiries", value: enquiryCount, href: "/admin/enquiries" },
+    { label: "Active Redirects", value: redirectCount, href: "/admin/seo" },
     { label: "Media Assets", value: mediaCount, href: "/admin/media" },
   ];
 
@@ -97,20 +91,6 @@ export default async function AdminDashboardPage({
       desc: "Upload unedited clinical comparisons and enforce written patient consent verification.",
       icon: Images,
       count: `${resultCount} live`,
-    },
-    {
-      href: "/admin/testimonials",
-      title: "Testimonials & Reviews",
-      desc: "Moderate patient quotes and enforce written consent verification before publication.",
-      icon: MessageSquareQuote,
-      count: `${testimonialCount} live`,
-    },
-    {
-      href: "/admin/enquiries",
-      title: "Enquiries & CRM Sync",
-      desc: "View logged /contact leads, UTM campaigns, follow-up notes, and retry Sheet/LSQ sync.",
-      icon: Inbox,
-      count: `${enquiryCount} logged`,
     },
     {
       href: "/admin/seo",
