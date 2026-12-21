@@ -1,6 +1,6 @@
 import { ContentStatus } from "@prisma/client";
 import { hasPermission, requireAdminPage } from "@/lib/rbac";
-import { AdminNav } from "@/components/admin/AdminNav";
+import { CmsShell } from "@/components/admin/ui/CmsShell";
 import { BlogEditorForm } from "@/components/admin/BlogEditorForm";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +11,7 @@ export default async function NewAdminBlogPage() {
   const canArchive = hasPermission(admin, "blogs:archive");
 
   return (
-    <>
-      <AdminNav userName={admin.name} roleName={admin.roles[0] ?? "Staff"} />
+    <CmsShell userName={admin.name} roleName={admin.roles[0] ?? "Staff"}>
       <BlogEditorForm
         canPublish={canPublish}
         canArchive={canArchive}
@@ -43,6 +42,6 @@ export default async function NewAdminBlogPage() {
           revisions: [],
         }}
       />
-    </>
+    </CmsShell>
   );
 }

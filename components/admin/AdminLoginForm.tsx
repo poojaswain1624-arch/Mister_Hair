@@ -3,6 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import {
+  CmsButton,
+  CmsField,
+  CmsInput,
+} from "@/components/admin/ui/CmsControls";
 
 export function AdminLoginForm({
   hasPendingSetup,
@@ -49,28 +55,34 @@ export function AdminLoginForm({
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-      <div className="rounded-[28px] border border-[#1B1612]/12 bg-[#F3EBDF]/70 p-8 shadow-sm">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A44E24]">
-          MISTER HAIR CMS
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-medium text-[#1B1612]">
+      <div className="rounded-[12px] border border-[#DDE3E7] bg-white p-8 shadow-sm">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#0F4C5C] text-[13px] font-bold text-white">
+            MH
+          </span>
+          <span className="text-[13px] font-semibold text-[#E36F47]">
+            Mister Hair CMS
+          </span>
+        </div>
+
+        <h1 className="mt-4 text-[24px] font-bold text-[#16232B]">
           Staff sign in
         </h1>
-        <p className="mt-2 text-sm text-[#1B1612]/70">
-          Manage articles, categories, SEO metadata, and media for misterhair.in.
+        <p className="mt-1.5 text-[14px] text-[#5B6B75]">
+          Manage treatments, doctors, branches, articles, SEO metadata, and media for misterhair.in.
         </p>
 
         {hasPendingSetup && (
-          <div className="mt-5 rounded-[16px] border border-[#A44E24]/30 bg-[#FBF8F3] p-4 text-xs leading-relaxed text-[#1B1612]">
-            <p className="font-semibold text-[#A44E24]">
+          <div className="mt-5 rounded-[8px] border border-[#B7791F]/30 bg-[#B7791F]/10 p-4 text-[13px] leading-relaxed text-[#16232B]">
+            <p className="font-semibold text-[#B7791F]">
               First-time Super Admin setup pending
             </p>
-            <p className="mt-1 text-[#1B1612]/75">
+            <p className="mt-1 text-[#5B6B75]">
               Set your initial password before signing in.
             </p>
             <Link
               href="/admin/setup"
-              className="mt-2 inline-block font-semibold text-[#A44E24] underline underline-offset-4"
+              className="mt-2 inline-block font-semibold text-[#0F4C5C] underline underline-offset-4"
             >
               Complete first-time password setup →
             </Link>
@@ -80,21 +92,15 @@ export function AdminLoginForm({
         {error && (
           <div
             role="alert"
-            className="mt-5 rounded-[14px] border border-red-700/30 bg-red-50 px-4 py-3 text-xs font-medium text-red-900"
+            className="mt-5 rounded-[8px] border border-[#C53030]/35 bg-[#C53030]/8 px-4 py-3 text-[13px] font-medium text-[#C53030]"
           >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="login-email"
-              className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1612]"
-            >
-              Work email
-            </label>
-            <input
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <CmsField label="Work email" htmlFor="login-email" required>
+            <CmsInput
               id="login-email"
               type="email"
               required
@@ -102,18 +108,11 @@ export function AdminLoginForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@misterhair.in"
-              className="mt-1.5 w-full rounded-[14px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3 text-sm text-[#1B1612]"
             />
-          </div>
+          </CmsField>
 
-          <div>
-            <label
-              htmlFor="login-password"
-              className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1612]"
-            >
-              Password
-            </label>
-            <input
+          <CmsField label="Password" htmlFor="login-password" required>
+            <CmsInput
               id="login-password"
               type="password"
               required
@@ -121,22 +120,27 @@ export function AdminLoginForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="mt-1.5 w-full rounded-[14px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3 text-sm text-[#1B1612]"
             />
-          </div>
+          </CmsField>
 
-          <button
+          <CmsButton
             type="submit"
+            variant="primary"
             disabled={loading}
-            className="mt-2 w-full rounded-full bg-[#1B1612] px-6 py-3.5 text-sm font-semibold text-[#FBF8F3] transition-colors hover:bg-[#A44E24] disabled:opacity-60"
+            className="w-full"
           >
-            {loading ? "Signing in..." : "Sign in to CMS →"}
-          </button>
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            <span>{loading ? "Signing in..." : "Sign in to CMS"}</span>
+          </CmsButton>
         </form>
 
-        <div className="mt-6 border-t border-[#1B1612]/10 pt-4 text-center">
-          <Link href="/" className="text-xs text-[#1B1612]/65 hover:text-[#A44E24]">
-            ← Return to misterhair.in
+        <div className="mt-6 border-t border-[#DDE3E7] pt-4 text-center">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5B6B75] hover:text-[#0F4C5C]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Return to misterhair.in</span>
           </Link>
         </div>
       </div>

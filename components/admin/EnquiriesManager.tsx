@@ -11,6 +11,15 @@ import {
   Save,
   Search,
 } from "lucide-react";
+import {
+  CmsButton,
+  CmsCard,
+  CmsField,
+  CmsSelect,
+  CmsTextarea,
+} from "@/components/admin/ui/CmsControls";
+import { CmsPageHeader } from "@/components/admin/ui/CmsPageHeader";
+import { CmsToast, type CmsToastMessage } from "@/components/admin/ui/CmsToast";
 
 export interface AdminEnquiryRecord {
   id: string;
@@ -36,7 +45,7 @@ export interface AdminEnquiryRecord {
 }
 
 const STATUS_OPTIONS: { value: string; label: string }[] = [
-  { value: "ALL", label: "All Enquiries" },
+  { value: "ALL", label: "All enquiries" },
   { value: EnquiryStatus.NEW, label: "New" },
   { value: EnquiryStatus.CONTACTED, label: "Contacted" },
   { value: EnquiryStatus.SCHEDULED, label: "Scheduled" },
@@ -63,9 +72,7 @@ export function EnquiriesManager({
   );
   const [saving, setSaving] = useState(false);
   const [retrying, setRetrying] = useState(false);
-  const [banner, setBanner] = useState<{ type: "ok" | "err"; text: string } | null>(
-    null
-  );
+  const [toast, setToast] = useState<CmsToastMessage | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -88,14 +95,12 @@ export function EnquiriesManager({
     setSelectedId(item.id);
     setDraftStatus(item.leadStatus);
     setDraftNotes(item.staffNotes ?? "");
-    setBanner(null);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canManage || !selected) return;
     setSaving(true);
-    setBanner(null);
     try {
       const res = await fetch("/api/admin/enquiries", {
         method: "PATCH",
@@ -108,14 +113,26 @@ export function EnquiriesManager({
       });
       const data = await res.json();
       if (!res.ok) {
-        setBanner({ type: "err", text: data.error || "Failed to update enquiry." });
+        setToast({
+          id: Date.now(),
+          type: "error",
+          text: data.error || "Failed to update enquiry.",
+        });
         return;
       }
       const updated: AdminEnquiryRecord = data.enquiry;
       setEnquiries((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
-      setBanner({ type: "ok", text: `Updated status to ${updated.leadStatus}.` });
+      setToast({
+        id: Date.now(),
+        type: "success",
+        text: `Updated status to ${updated.leadStatus}.`,
+      });
     } catch {
-      setBanner({ type: "err", text: "Network error updating enquiry." });
+      setToast({
+        id: Date.now(),
+        type: "error",
+        text: "Network error updating enquiry.",
+      });
     } finally {
       setSaving(false);
     }
@@ -124,7 +141,6 @@ export function EnquiriesManager({
   const handleRetrySync = async () => {
     if (!canManage || !selected) return;
     setRetrying(true);
-    setBanner(null);
     try {
       const res = await fetch("/api/admin/enquiries", {
         method: "POST",
@@ -133,21 +149,28 @@ export function EnquiriesManager({
       });
       const data = await res.json();
       if (!res.ok) {
-        setBanner({ type: "err", text: data.error || "CRM sync retry failed." });
+        setToast({
+          id: Date.now(),
+          type: "error",
+          text: data.error || "CRM sync retry failed.",
+        });
         return;
       }
       const updated: AdminEnquiryRecord = data.enquiry;
       setEnquiries((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
-      setBanner({
-        type: updated.googleSheetOk && updated.leadSquaredOk ? "ok" : "err",
-        text: `Sync retry finished — Google Sheet: ${
-          updated.googleSheetOk ? "Synced" : updated.googleSheetDetail
-        } | LeadSquared: ${
-          updated.leadSquaredOk ? "Synced" : updated.leadSquaredDetail
-        }`,
+      setToast({
+        id: Date.now(),
+        type: updated.googleSheetOk && updated.leadSquaredOk ? "success" : "error",
+        text: `Sync retry finished (Sheet: ${
+          updated.googleSheetOk ? "OK" : "Failed"
+        }, LeadSquared: ${updated.leadSquaredOk ? "OK" : "Failed"}).`,
       });
     } catch {
-      setBanner({ type: "err", text: "Network error retrying CRM sync." });
+      setToast({
+        id: Date.now(),
+        type: "error",
+        text: "Network error retrying CRM sync.",
+      });
     } finally {
       setRetrying(false);
     }
@@ -169,8 +192,7 @@ export function EnquiriesManager({
       "LeadSquared",
       "Lead Status",
     ];
-    const escape = (v: unknown) =>
-      `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const escape = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const rows = filtered.map((e) => [
       new Date(e.createdAt).toISOString(),
       e.name,
@@ -186,7 +208,10 @@ export function EnquiriesManager({
       e.leadSquaredOk ? "Synced" : "Failed",
       e.leadStatus,
     ]);
-    const csv = [headers.map(escape).join(","), ...rows.map((r) => r.map(escape).join(","))].join("\n");
+    const csv = [
+      headers.map(escape).join(","),
+      ...rows.map((r) => r.map(escape).join(",")),
+    ].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -197,285 +222,257 @@ export function EnquiriesManager({
   };
 
   return (
-    <div className="mt-8 space-y-6">
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="flex flex-wrap gap-2">
-          {STATUS_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setFilterStatus(opt.value)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                filterStatus === opt.value
-                  ? "bg-[#1B1612] text-[#FBF8F3]"
-                  : "border border-[#1B1612]/15 bg-[#F3EBDF]/70 text-[#1B1612] hover:border-[#A44E24]"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B1612]/45" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, phone, clinic..."
-              className="rounded-full border border-[#1B1612]/15 bg-[#FBF8F3] py-2 pl-9 pr-4 text-xs text-[#1B1612] focus:border-[#A44E24] focus:outline-none"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#1B1612]/20 bg-[#F3EBDF]/70 px-4 py-2 text-xs font-semibold text-[#1B1612] hover:border-[#A44E24]"
-          >
-            <Download className="h-3.5 w-3.5" />
+    <>
+      <CmsPageHeader
+        eyebrow="Consultation intake & CRM monitor"
+        title="Website enquiries & CRM sync"
+        description="Track every /contact booking submission alongside Google Sheets, Kraya WhatsApp, and LeadSquared sync status."
+        actions={
+          <CmsButton type="button" variant="secondary" onClick={exportCsv}>
+            <Download className="h-4 w-4" />
             <span>Export CSV ({filtered.length})</span>
+          </CmsButton>
+        }
+      />
+
+      <div className="mb-6 flex flex-wrap gap-2">
+        {STATUS_OPTIONS.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => setFilterStatus(opt.value)}
+            className={`rounded-[8px] px-3.5 py-2 text-[13px] font-semibold transition-colors ${
+              filterStatus === opt.value
+                ? "bg-[#0F4C5C] text-white"
+                : "border border-[#DDE3E7] bg-white text-[#5B6B75] hover:bg-[#F6F8F9] hover:text-[#16232B]"
+            }`}
+          >
+            {opt.label}
           </button>
-        </div>
+        ))}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-[24px] border border-[#1B1612]/10 bg-[#F3EBDF]/45 p-10 text-center text-sm text-[#1B1612]/70">
-          No enquiries logged yet matching your filter. New{" "}
-          <span className="font-mono text-xs">/contact</span> consultation submissions
-          will appear here automatically alongside Google Sheets &amp; LeadSquared.
-        </div>
+        <CmsCard>
+          <p className="py-6 text-center text-[14px] text-[#5B6B75]">
+            No enquiries logged yet matching your filter.
+          </p>
+        </CmsCard>
       ) : (
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5 max-h-[680px] space-y-2 overflow-y-auto pr-1">
-            {filtered.map((item) => {
-              const active = selected?.id === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => selectItem(item)}
-                  className={`w-full rounded-[18px] border p-4 text-left transition-colors ${
-                    active
-                      ? "border-[#A44E24] bg-[#F3EBDF]"
-                      : "border-[#1B1612]/10 bg-[#FBF8F3] hover:border-[#A44E24]/40 hover:bg-[#F3EBDF]/55"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A44E24]">
-                      {item.concern}
-                    </span>
-                    <span className="rounded-full border border-[#1B1612]/15 bg-[#FBF8F3] px-2 py-0.5 font-mono text-[10px] uppercase text-[#1B1612]/75">
-                      {item.leadStatus}
-                    </span>
-                  </div>
-                  <p className="mt-1 font-display text-lg font-medium text-[#1B1612]">
-                    {item.name} · <span className="text-sm font-normal">{item.phone}</span>
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#1B1612]/65">
-                    {item.preferredClinic} ·{" "}
-                    {new Date(item.createdAt).toLocaleString("en-IN", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-mono">
-                    <span
-                      className={
-                        item.googleSheetOk ? "text-emerald-800" : "text-red-700"
-                      }
-                    >
-                      Sheet: {item.googleSheetOk ? "OK" : "Failed"}
-                    </span>
-                    <span
-                      className={
-                        item.leadSquaredOk ? "text-emerald-800" : "text-red-700"
-                      }
-                    >
-                      LeadSquared: {item.leadSquaredOk ? "OK" : "Failed"}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <aside className="flex flex-col rounded-[12px] border border-[#DDE3E7] bg-white lg:sticky lg:top-[32px] lg:h-[calc(100vh-64px)]">
+            <div className="border-b border-[#DDE3E7] p-4">
+              <div className="relative">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B75]"
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search name, phone, clinic..."
+                  className="h-[40px] w-full rounded-[8px] border border-[#DDE3E7] bg-[#F6F8F9] pl-9 pr-3 text-[13px] text-[#16232B] placeholder:text-[#5B6B75] focus:border-[#0F4C5C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/20"
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-1.5 overflow-y-auto p-3 max-h-[340px] lg:max-h-none">
+              {filtered.map((item) => {
+                const active = selected?.id === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => selectItem(item)}
+                    className={`w-full rounded-[8px] border p-3 text-left transition-colors ${
+                      active
+                        ? "border-[#0F4C5C] bg-[#0F4C5C]/6"
+                        : "border-transparent bg-white hover:border-[#DDE3E7] hover:bg-[#F6F8F9]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[12px] font-semibold text-[#0F4C5C]">
+                        {item.concern}
+                      </span>
+                      <span className="rounded-full border border-[#DDE3E7] bg-[#F6F8F9] px-2 py-0.5 text-[10px] font-semibold text-[#5B6B75]">
+                        {item.leadStatus}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-[14px] font-semibold text-[#16232B]">
+                      {item.name} · {item.phone}
+                    </p>
+                    <div className="mt-1 flex gap-2 text-[11px] font-medium">
+                      <span
+                        className={
+                          item.googleSheetOk ? "text-[#1F8A5B]" : "text-[#C53030]"
+                        }
+                      >
+                        Sheet: {item.googleSheetOk ? "OK" : "Failed"}
+                      </span>
+                      <span
+                        className={
+                          item.leadSquaredOk ? "text-[#1F8A5B]" : "text-[#C53030]"
+                        }
+                      >
+                        LSQ: {item.leadSquaredOk ? "OK" : "Failed"}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
 
           {selected && (
             <form
               onSubmit={handleSave}
-              className="lg:col-span-7 rounded-[26px] border border-[#1B1612]/10 bg-[#F3EBDF]/45 p-6 sm:p-8 space-y-5"
+              className="w-full max-w-[900px] min-w-0 space-y-5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1B1612]/10 pb-4">
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A44E24]">
-                    ENQUIRY DETAIL
-                  </p>
-                  <h2 className="font-display text-2xl font-medium text-[#1B1612]">
-                    {selected.name}
-                  </h2>
+              <div className="sticky top-[56px] z-20 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#DDE3E7] bg-white/95 px-5 py-3.5 shadow-xs backdrop-blur-sm sm:px-6 lg:top-[16px]">
+                <h2 className="truncate text-[18px] font-bold text-[#16232B]">
+                  {selected.name}
+                </h2>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {canManage && (!selected.googleSheetOk || !selected.leadSquaredOk) && (
+                    <CmsButton
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={retrying}
+                      onClick={handleRetrySync}
+                    >
+                      {retrying ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <RefreshCw className="h-3.5 w-3.5" />
+                      )}
+                      <span>{retrying ? "Retrying..." : "Retry failed sync"}</span>
+                    </CmsButton>
+                  )}
+                  {canManage && (
+                    <CmsButton
+                      type="submit"
+                      variant="primary"
+                      size="sm"
+                      disabled={saving}
+                    >
+                      {saving ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Save className="h-4 w-4" />
+                      )}
+                      <span>{saving ? "Saving..." : "Save follow-up"}</span>
+                    </CmsButton>
+                  )}
                 </div>
-                {canManage && (!selected.googleSheetOk || !selected.leadSquaredOk) && (
-                  <button
-                    type="button"
-                    onClick={handleRetrySync}
-                    disabled={retrying}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#A44E24] bg-[#FBF8F3] px-4 py-2 text-xs font-semibold text-[#A44E24] hover:bg-[#A44E24] hover:text-[#FBF8F3] disabled:opacity-60"
-                  >
-                    {retrying ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <RefreshCw className="h-3.5 w-3.5" />
-                    )}
-                    <span>{retrying ? "Retrying..." : "Retry Failed CRM Sync"}</span>
-                  </button>
-                )}
               </div>
 
-              {banner && (
-                <div
-                  className={`rounded-2xl border px-4 py-3 text-xs font-medium ${
-                    banner.type === "ok"
-                      ? "border-emerald-800/25 bg-emerald-50 text-emerald-950"
-                      : "border-red-700/30 bg-red-50 text-red-900"
-                  }`}
-                >
-                  {banner.text}
-                </div>
-              )}
-
-              <dl className="grid gap-4 rounded-[18px] border border-[#1B1612]/10 bg-[#FBF8F3] p-4 text-xs sm:grid-cols-2">
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-[#1B1612]/60">
-                    Phone / WhatsApp
-                  </dt>
-                  <dd className="mt-1 font-semibold text-[#1B1612]">{selected.phone}</dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-[#1B1612]/60">
-                    Email
-                  </dt>
-                  <dd className="mt-1 font-semibold text-[#1B1612]">{selected.email}</dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-[#1B1612]/60">
-                    Primary Concern
-                  </dt>
-                  <dd className="mt-1 text-[#1B1612]">{selected.concern}</dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-[#1B1612]/60">
-                    Clinic &amp; Requested Date
-                  </dt>
-                  <dd className="mt-1 text-[#1B1612]">
-                    {selected.preferredClinic} ({selected.preferredDate})
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-[#1B1612]/60">
-                    Google Sheet Sync
-                  </dt>
-                  <dd className="mt-1 inline-flex items-center gap-1.5 font-medium">
-                    {selected.googleSheetOk ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
-                    ) : (
-                      <AlertTriangle className="h-3.5 w-3.5 text-red-700" />
-                    )}
-                    <span>{selected.googleSheetDetail || "Pending"}</span>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-[#1B1612]/60">
-                    LeadSquared CRM Sync
-                  </dt>
-                  <dd className="mt-1 inline-flex items-center gap-1.5 font-medium">
-                    {selected.leadSquaredOk ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
-                    ) : (
-                      <AlertTriangle className="h-3.5 w-3.5 text-red-700" />
-                    )}
-                    <span>{selected.leadSquaredDetail || "Pending"}</span>
-                  </dd>
-                </div>
-              </dl>
-
-              {(selected.utmSource || selected.utmMedium || selected.utmCampaign) && (
-                <div className="rounded-[18px] border border-[#1B1612]/10 bg-[#FBF8F3] p-4">
-                  <p className="font-mono text-[10px] uppercase text-[#1B1612]/60">
-                    Campaign Attribution (UTM)
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px] text-[#1B1612]">
-                    {selected.utmSource && (
-                      <span className="rounded-full bg-[#F3EBDF] px-2.5 py-1">
-                        source: {selected.utmSource}
-                      </span>
-                    )}
-                    {selected.utmMedium && (
-                      <span className="rounded-full bg-[#F3EBDF] px-2.5 py-1">
-                        medium: {selected.utmMedium}
-                      </span>
-                    )}
-                    {selected.utmCampaign && (
-                      <span className="rounded-full bg-[#F3EBDF] px-2.5 py-1">
-                        campaign: {selected.utmCampaign}
-                      </span>
-                    )}
+              <CmsCard title="Patient submission" description="Contact details and CRM delivery status.">
+                <dl className="grid grid-cols-1 gap-x-[24px] gap-y-[20px] sm:grid-cols-2">
+                  <div>
+                    <dt className="text-[12px] font-semibold text-[#5B6B75]">
+                      Phone / WhatsApp
+                    </dt>
+                    <dd className="mt-1 text-[14px] font-semibold text-[#16232B]">
+                      {selected.phone}
+                    </dd>
                   </div>
-                </div>
-              )}
+                  <div>
+                    <dt className="text-[12px] font-semibold text-[#5B6B75]">Email</dt>
+                    <dd className="mt-1 text-[14px] font-semibold text-[#16232B]">
+                      {selected.email}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] font-semibold text-[#5B6B75]">
+                      Primary concern
+                    </dt>
+                    <dd className="mt-1 text-[14px] text-[#16232B]">
+                      {selected.concern}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] font-semibold text-[#5B6B75]">
+                      Clinic &amp; requested date
+                    </dt>
+                    <dd className="mt-1 text-[14px] text-[#16232B]">
+                      {selected.preferredClinic} ({selected.preferredDate})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] font-semibold text-[#5B6B75]">
+                      Google Sheet sync
+                    </dt>
+                    <dd className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#16232B]">
+                      {selected.googleSheetOk ? (
+                        <CheckCircle2 className="h-4 w-4 text-[#1F8A5B]" />
+                      ) : (
+                        <AlertTriangle className="h-4 w-4 text-[#C53030]" />
+                      )}
+                      <span>{selected.googleSheetDetail || "Pending"}</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] font-semibold text-[#5B6B75]">
+                      LeadSquared CRM sync
+                    </dt>
+                    <dd className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#16232B]">
+                      {selected.leadSquaredOk ? (
+                        <CheckCircle2 className="h-4 w-4 text-[#1F8A5B]" />
+                      ) : (
+                        <AlertTriangle className="h-4 w-4 text-[#C53030]" />
+                      )}
+                      <span>{selected.leadSquaredDetail || "Pending"}</span>
+                    </dd>
+                  </div>
+                </dl>
+              </CmsCard>
 
-              <div>
-                <label className="block font-mono text-[11px] uppercase tracking-[0.12em] text-[#1B1612]/70">
-                  Follow-up Status
-                </label>
-                <select
-                  disabled={!canManage}
-                  value={draftStatus}
-                  onChange={(e) =>
-                    setDraftStatus(e.target.value as EnquiryStatus)
-                  }
-                  className="mt-1.5 w-full rounded-xl border border-[#1B1612]/15 bg-[#FBF8F3] px-3.5 py-2.5 text-sm text-[#1B1612]"
-                >
-                  {STATUS_OPTIONS.filter((s) => s.value !== "ALL").map((s) => (
-                    <option key={s.value} value={s.value}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-mono text-[11px] uppercase tracking-[0.12em] text-[#1B1612]/70">
-                  Coordinator Notes
-                </label>
-                <textarea
-                  rows={3}
-                  disabled={!canManage}
-                  value={draftNotes}
-                  onChange={(e) => setDraftNotes(e.target.value)}
-                  placeholder="Call outcome, scheduled surgeon slot, follow-up notes..."
-                  className="mt-1.5 w-full rounded-xl border border-[#1B1612]/15 bg-[#FBF8F3] px-3.5 py-2.5 text-sm text-[#1B1612]"
-                />
-              </div>
-
-              {canManage && (
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#1B1612] px-5 py-2.5 text-xs font-semibold text-[#FBF8F3] hover:bg-[#A44E24] disabled:opacity-60"
+              <CmsCard title="Coordinator follow-up">
+                <div className="grid grid-cols-1 gap-x-[24px] gap-y-[20px] md:grid-cols-12">
+                  <CmsField
+                    label="Follow-up status"
+                    htmlFor="enq-status"
+                    className="col-span-12 md:col-span-6"
                   >
-                    {saving ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Save className="h-3.5 w-3.5" />
-                    )}
-                    <span>{saving ? "Saving..." : "Save Follow-up"}</span>
-                  </button>
+                    <CmsSelect
+                      id="enq-status"
+                      disabled={!canManage}
+                      value={draftStatus}
+                      onChange={(e) =>
+                        setDraftStatus(e.target.value as EnquiryStatus)
+                      }
+                    >
+                      {STATUS_OPTIONS.filter((s) => s.value !== "ALL").map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.label}
+                        </option>
+                      ))}
+                    </CmsSelect>
+                  </CmsField>
+
+                  <CmsField
+                    label="Coordinator notes"
+                    htmlFor="enq-notes"
+                    className="col-span-12"
+                  >
+                    <CmsTextarea
+                      id="enq-notes"
+                      disabled={!canManage}
+                      value={draftNotes}
+                      onChange={(e) => setDraftNotes(e.target.value)}
+                      placeholder="Call outcome, booked slot, follow-up notes..."
+                    />
+                  </CmsField>
                 </div>
-              )}
+              </CmsCard>
             </form>
           )}
         </div>
       )}
-    </div>
+
+      <CmsToast toast={toast} onDismiss={() => setToast(null)} />
+    </>
   );
 }

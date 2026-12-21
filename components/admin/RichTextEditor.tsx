@@ -42,10 +42,10 @@ export function RichTextEditor({
       Underline,
       LinkExtension.configure({
         openOnClick: false,
-        HTMLAttributes: { class: "text-[#A44E24] underline underline-offset-4" },
+        HTMLAttributes: { class: "text-[#0F4C5C] underline underline-offset-4" },
       }),
       ImageExtension.configure({
-        HTMLAttributes: { class: "rounded-[16px] my-4 max-w-full h-auto" },
+        HTMLAttributes: { class: "rounded-[8px] my-4 max-w-full h-auto" },
       }),
       Placeholder.configure({
         placeholder: "Write clear, medically accurate clinical guidance...",
@@ -55,7 +55,7 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         class:
-          "prose prose-stone max-w-none min-h-[340px] px-5 py-4 text-[15px] leading-relaxed text-[#1B1612] focus:outline-none [&_h2]:font-display [&_h2]:text-2xl [&_h2]:mt-6 [&_h2]:mb-2 [&_h3]:font-display [&_h3]:text-xl [&_h3]:mt-5 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:border-l-2 [&_blockquote]:border-[#A44E24] [&_blockquote]:pl-4 [&_blockquote]:italic",
+          "prose prose-slate max-w-none min-h-[340px] px-4 py-4 text-[14px] leading-relaxed text-[#16232B] focus:outline-none [&_h2]:font-sans [&_h2]:font-bold [&_h2]:text-xl [&_h2]:mt-6 [&_h2]:mb-2 [&_h3]:font-sans [&_h3]:font-semibold [&_h3]:text-lg [&_h3]:mt-5 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:border-l-2 [&_blockquote]:border-[#0F4C5C] [&_blockquote]:pl-4 [&_blockquote]:italic",
       },
     },
     onUpdate({ editor: ed }) {
@@ -79,8 +79,10 @@ export function RichTextEditor({
     const file = e.target.files?.[0];
     if (!file || !editor) return;
     const altText =
-      window.prompt("Enter descriptive alt text for this image:", file.name.replace(/\.[^.]+$/, "")) ||
-      "Clinical illustration";
+      window.prompt(
+        "Enter descriptive alt text for this image:",
+        file.name.replace(/\.[^.]+$/, "")
+      ) || "Clinical illustration";
     setUploadingImage(true);
     try {
       const asset = await uploadAdminMediaFile({
@@ -103,22 +105,22 @@ export function RichTextEditor({
 
   if (!editor) {
     return (
-      <div className="min-h-[380px] rounded-[18px] border border-[#1B1612]/15 bg-[#FBF8F3] p-5 text-sm text-[#1B1612]/50">
+      <div className="min-h-[380px] rounded-[8px] border border-[#DDE3E7] bg-[#F6F8F9] p-4 text-[14px] text-[#5B6B75]">
         Loading rich text editor...
       </div>
     );
   }
 
   const btnCls = (active: boolean) =>
-    `inline-flex h-8 w-8 items-center justify-center rounded-lg border text-xs transition-colors ${
+    `inline-flex h-8 w-8 items-center justify-center rounded-[6px] border text-xs transition-colors ${
       active
-        ? "border-[#1B1612] bg-[#1B1612] text-[#FBF8F3]"
-        : "border-[#1B1612]/12 bg-[#FBF8F3] text-[#1B1612]/80 hover:border-[#A44E24] hover:text-[#A44E24]"
+        ? "border-[#0F4C5C] bg-[#0F4C5C] text-white"
+        : "border-[#DDE3E7] bg-white text-[#16232B] hover:border-[#0F4C5C] hover:text-[#0F4C5C]"
     }`;
 
   return (
-    <div className="overflow-hidden rounded-[18px] border border-[#1B1612]/15 bg-[#FBF8F3]">
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#1B1612]/10 bg-[#F3EBDF]/70 px-3 py-2.5">
+    <div className="overflow-hidden rounded-[8px] border border-[#DDE3E7] bg-white focus-within:border-[#0F4C5C] focus-within:ring-2 focus-within:ring-[#0F4C5C]/20">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#DDE3E7] bg-[#F6F8F9] px-3 py-2">
         <button
           type="button"
           title="Heading 2"
@@ -135,7 +137,7 @@ export function RichTextEditor({
         >
           <Heading3 className="h-4 w-4" />
         </button>
-        <span className="mx-1 h-5 w-[1px] bg-[#1B1612]/12" />
+        <span className="mx-1 h-5 w-[1px] bg-[#DDE3E7]" />
         <button
           type="button"
           title="Bold"
@@ -160,7 +162,7 @@ export function RichTextEditor({
         >
           <UnderlineIcon className="h-4 w-4" />
         </button>
-        <span className="mx-1 h-5 w-[1px] bg-[#1B1612]/12" />
+        <span className="mx-1 h-5 w-[1px] bg-[#DDE3E7]" />
         <button
           type="button"
           title="Bullet list"
@@ -209,7 +211,7 @@ export function RichTextEditor({
           onChange={handleInlineImageUpload}
           className="hidden"
         />
-        <span className="mx-1 h-5 w-[1px] bg-[#1B1612]/12" />
+        <span className="mx-1 h-5 w-[1px] bg-[#DDE3E7]" />
         <button
           type="button"
           title="Undo"
@@ -227,7 +229,9 @@ export function RichTextEditor({
           <Redo2 className="h-4 w-4" />
         </button>
         {uploadingImage && (
-          <span className="ml-2 text-xs text-[#A44E24]">Uploading image...</span>
+          <span className="ml-2 text-[12px] font-medium text-[#0F4C5C]">
+            Uploading image...
+          </span>
         )}
       </div>
 

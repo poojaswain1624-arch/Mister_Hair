@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContentStatus } from "@prisma/client";
 import {
+  ArrowRight,
   Building2,
   FilePlus2,
   FileText,
@@ -13,7 +14,9 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireAdminPage } from "@/lib/rbac";
-import { AdminNav } from "@/components/admin/AdminNav";
+import { CmsShell } from "@/components/admin/ui/CmsShell";
+import { CmsPageHeader } from "@/components/admin/ui/CmsPageHeader";
+import { CmsCard } from "@/components/admin/ui/CmsControls";
 
 export const dynamic = "force-dynamic";
 
@@ -56,14 +59,14 @@ export default async function AdminDashboardPage({
   ]);
 
   const stats = [
-    { label: "Published Blogs", value: publishedCount, href: "/admin/blogs" },
-    { label: "Draft & Review Blogs", value: draftCount, href: "/admin/blogs?status=DRAFT" },
-    { label: "Published Treatments", value: serviceCount, href: "/admin/treatments" },
-    { label: "Doctors & Surgeons", value: doctorCount, href: "/admin/doctors" },
-    { label: "Clinic Branches", value: branchCount, href: "/admin/branches" },
-    { label: "Before & After Cases", value: resultCount, href: "/admin/results" },
-    { label: "Active Redirects", value: redirectCount, href: "/admin/seo" },
-    { label: "Media Assets", value: mediaCount, href: "/admin/media" },
+    { label: "Published blogs", value: publishedCount, href: "/admin/blogs" },
+    { label: "Draft & review blogs", value: draftCount, href: "/admin/blogs?status=DRAFT" },
+    { label: "Published treatments", value: serviceCount, href: "/admin/treatments" },
+    { label: "Doctors & surgeons", value: doctorCount, href: "/admin/doctors" },
+    { label: "Clinic branches", value: branchCount, href: "/admin/branches" },
+    { label: "Before & after cases", value: resultCount, href: "/admin/results" },
+    { label: "Active redirects", value: redirectCount, href: "/admin/seo" },
+    { label: "Media assets", value: mediaCount, href: "/admin/media" },
   ];
 
   const clinicModules = [
@@ -76,35 +79,35 @@ export default async function AdminDashboardPage({
     },
     {
       href: "/admin/doctors",
-      title: "Doctors & Credentials",
+      title: "Doctors & credentials",
       desc: "Manage surgeon portraits, qualifications, registration numbers, branches, and verification.",
       icon: Stethoscope,
       count: `${doctorCount} live`,
     },
     {
       href: "/admin/branches",
-      title: "Clinic Branches",
+      title: "Clinic branches",
       desc: "Update branch addresses, phones, hours, Google Maps links, suites, and flagship badges.",
       icon: Building2,
       count: `${branchCount} live`,
     },
     {
       href: "/admin/results",
-      title: "Before & After Gallery",
+      title: "Before & after gallery",
       desc: "Upload unedited clinical comparisons and enforce written patient consent verification.",
       icon: Images,
       count: `${resultCount} live`,
     },
     {
       href: "/admin/testimonials",
-      title: "Testimonials & Reviews",
+      title: "Testimonials & reviews",
       desc: "Moderate patient quotes and enforce written consent verification before publication.",
       icon: MessageSquareQuote,
       count: `${testimonialCount} live`,
     },
     {
       href: "/admin/seo",
-      title: "Global SEO & 301 Redirects",
+      title: "Global SEO & 301 redirects",
       desc: "Manage sitewide meta defaults, analytics/verification IDs, and 301/302 URL redirects.",
       icon: Globe,
       count: `${redirectCount} active`,
@@ -112,148 +115,143 @@ export default async function AdminDashboardPage({
   ];
 
   return (
-    <>
-      <AdminNav userName={admin.name} roleName={admin.roles[0] ?? "Staff"} />
+    <CmsShell userName={admin.name} roleName={admin.roles[0] ?? "Staff"}>
+      {params.forbidden === "1" && (
+        <div
+          role="alert"
+          className="mb-6 rounded-[10px] border border-[#C53030]/35 bg-[#C53030]/8 px-4 py-3 text-[13px] font-medium text-[#C53030]"
+        >
+          Your current role does not have permission to open that module.
+        </div>
+      )}
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
-        {params.forbidden === "1" && (
-          <div className="mb-6 rounded-[16px] border border-red-700/30 bg-red-50 px-4 py-3 text-sm text-red-900">
-            Your current role does not have permission to open that module.
-          </div>
-        )}
-
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A44E24]">
-              WEBSITE OVERVIEW
-            </p>
-            <h1 className="mt-1 font-display text-3xl font-medium text-[#1B1612] sm:text-4xl">
-              Welcome back, {admin.name}
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
+      <CmsPageHeader
+        eyebrow="Website overview"
+        title={`Welcome back, ${admin.name}`}
+        description="Manage clinical content, editorial articles, search metadata, and verified media for www.misterhair.in."
+        actions={
+          <>
             <Link
               href="/admin/blogs/new"
-              className="inline-flex items-center gap-2 rounded-full bg-[#1B1612] px-5 py-2.5 text-sm font-semibold text-[#FBF8F3] hover:bg-[#A44E24]"
+              className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#0F4C5C] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#0B3A46]"
             >
               <FilePlus2 className="h-4 w-4" />
-              <span>New Blog Post</span>
+              <span>New blog post</span>
             </Link>
             <Link
               href="/admin/blogs"
-              className="inline-flex items-center gap-2 rounded-full border border-[#1B1612]/20 bg-[#F3EBDF]/70 px-5 py-2.5 text-sm font-semibold text-[#1B1612] hover:border-[#A44E24]"
+              className="inline-flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DDE3E7] bg-white px-4 text-[14px] font-semibold text-[#16232B] transition-colors hover:bg-[#F6F8F9]"
             >
-              <FileText className="h-4 w-4" />
-              <span>Manage Blogs</span>
+              <FileText className="h-4 w-4 text-[#5B6B75]" />
+              <span>Manage blogs</span>
             </Link>
             <Link
               href="/admin/media"
-              className="inline-flex items-center gap-2 rounded-full border border-[#1B1612]/20 bg-[#F3EBDF]/70 px-5 py-2.5 text-sm font-semibold text-[#1B1612] hover:border-[#A44E24]"
+              className="inline-flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DDE3E7] bg-white px-4 text-[14px] font-semibold text-[#16232B] transition-colors hover:bg-[#F6F8F9]"
             >
-              <ImageIcon className="h-4 w-4" />
-              <span>Media Library</span>
+              <ImageIcon className="h-4 w-4 text-[#5B6B75]" />
+              <span>Media library</span>
             </Link>
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((s) => (
-            <Link
-              key={s.label}
-              href={s.href}
-              className="rounded-[22px] border border-[#1B1612]/10 bg-[#F3EBDF]/55 p-5 transition-colors hover:border-[#A44E24]/50 hover:bg-[#F3EBDF]"
-            >
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#1B1612]/65">
-                {s.label}
-              </p>
-              <p className="mt-2 font-display text-3xl font-medium text-[#1B1612]">
-                {s.value}
-              </p>
-            </Link>
-          ))}
-        </div>
-
-        <section className="mt-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A44E24]">
-            CLINIC CONTENT MODULES
-          </p>
-          <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {clinicModules.map((mod) => {
-              const Icon = mod.icon;
-              return (
-                <Link
-                  key={mod.href}
-                  href={mod.href}
-                  className="group flex flex-col justify-between rounded-[22px] border border-[#1B1612]/10 bg-[#FBF8F3] p-5 transition-colors hover:border-[#A44E24]/50 hover:bg-[#F3EBDF]/50"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F3EBDF] text-[#A44E24]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <span className="rounded-full border border-[#1B1612]/10 bg-[#F3EBDF]/80 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#1B1612]/70">
-                        {mod.count}
-                      </span>
-                    </div>
-                    <h2 className="mt-4 font-display text-xl font-medium text-[#1B1612] group-hover:text-[#A44E24]">
-                      {mod.title}
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#1B1612]/70">
-                      {mod.desc}
-                    </p>
-                  </div>
-                  <span className="mt-4 text-xs font-semibold text-[#A44E24]">
-                    Open editor →
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="mt-10 rounded-[24px] border border-[#1B1612]/10 bg-[#F3EBDF]/45 p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-medium text-[#1B1612]">
-              Recent CMS Activity
-            </h2>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#1B1612]/60">
-              Audit Log
-            </span>
-          </div>
-
-          {recentLogs.length === 0 ? (
-            <p className="mt-4 text-sm text-[#1B1612]/65">
-              No CMS activity recorded yet.
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((s) => (
+          <Link
+            key={s.label}
+            href={s.href}
+            className="group rounded-[12px] border border-[#DDE3E7] bg-white p-5 transition-colors hover:border-[#0F4C5C]/50"
+          >
+            <p className="text-[13px] font-medium text-[#5B6B75]">{s.label}</p>
+            <p className="mt-2 text-[30px] font-bold leading-none text-[#16232B] group-hover:text-[#0F4C5C]">
+              {s.value}
             </p>
-          ) : (
-            <ul className="mt-4 divide-y divide-[#1B1612]/10">
-              {recentLogs.map((log) => (
-                <li
-                  key={log.id}
-                  className="flex flex-col justify-between gap-2 py-3 text-sm sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <span className="mr-2 rounded-full border border-[#A44E24]/30 bg-[#FBF8F3] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#A44E24]">
-                      {log.action}
-                    </span>
-                    <span className="font-medium text-[#1B1612]">
-                      {log.summary || log.entityType}
-                    </span>
-                  </div>
-                  <div className="text-xs text-[#1B1612]/65">
-                    {log.user?.email ?? "System"} ·{" "}
-                    {log.createdAt.toLocaleString("en-IN", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          </Link>
+        ))}
       </div>
-    </>
+
+      <section className="mt-8">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-[18px] font-bold text-[#16232B]">
+            Clinic content modules
+          </h2>
+          <span className="text-[13px] text-[#5B6B75]">
+            Select a module to edit live website pages
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {clinicModules.map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <Link
+                key={mod.href}
+                href={mod.href}
+                className="group flex flex-col justify-between rounded-[12px] border border-[#DDE3E7] bg-white p-5 transition-colors hover:border-[#0F4C5C]/55"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#0F4C5C]/10 text-[#0F4C5C]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="rounded-full border border-[#DDE3E7] bg-[#F6F8F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#5B6B75]">
+                      {mod.count}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-[16px] font-semibold text-[#16232B] group-hover:text-[#0F4C5C]">
+                    {mod.title}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#5B6B75]">
+                    {mod.desc}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0F4C5C]">
+                  <span>Open editor</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <CmsCard
+        className="mt-8"
+        title="Recent CMS activity"
+        description="Latest content and configuration updates recorded in the audit log."
+      >
+        {recentLogs.length === 0 ? (
+          <p className="text-[14px] text-[#5B6B75]">
+            No CMS activity recorded yet.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[#DDE3E7]">
+            {recentLogs.map((log) => (
+              <li
+                key={log.id}
+                className="flex flex-col justify-between gap-2 py-3 text-[13px] sm:flex-row sm:items-center"
+              >
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="rounded-md border border-[#DDE3E7] bg-[#F6F8F9] px-2 py-0.5 text-[11px] font-semibold text-[#0F4C5C]">
+                    {log.action}
+                  </span>
+                  <span className="font-medium text-[#16232B]">
+                    {log.summary || log.entityType}
+                  </span>
+                </div>
+                <div className="text-[12px] text-[#5B6B75]">
+                  {log.user?.email ?? "System"} ·{" "}
+                  {log.createdAt.toLocaleString("en-IN", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CmsCard>
+    </CmsShell>
   );
 }

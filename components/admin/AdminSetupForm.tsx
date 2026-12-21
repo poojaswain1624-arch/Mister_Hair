@@ -3,6 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import {
+  CmsButton,
+  CmsField,
+  CmsInput,
+} from "@/components/admin/ui/CmsControls";
 
 export function AdminSetupForm({ pendingEmail }: { pendingEmail: string }) {
   const router = useRouter();
@@ -47,109 +53,96 @@ export function AdminSetupForm({ pendingEmail }: { pendingEmail: string }) {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-      <div className="rounded-[28px] border border-[#1B1612]/12 bg-[#F3EBDF]/70 p-8 shadow-sm">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A44E24]">
-          INITIAL ADMIN SETUP
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-medium text-[#1B1612]">
+      <div className="rounded-[12px] border border-[#DDE3E7] bg-white p-8 shadow-sm">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#0F4C5C] text-[13px] font-bold text-white">
+            MH
+          </span>
+          <span className="text-[13px] font-semibold text-[#E36F47]">
+            Initial admin setup
+          </span>
+        </div>
+
+        <h1 className="mt-4 text-[24px] font-bold text-[#16232B]">
           Set Super Admin password
         </h1>
-        <p className="mt-2 text-sm text-[#1B1612]/70">
+        <p className="mt-1.5 text-[14px] text-[#5B6B75]">
           One-time activation for your primary CMS admin account. Once saved, this page locks permanently.
         </p>
 
         {error && (
           <div
             role="alert"
-            className="mt-5 rounded-[14px] border border-red-700/30 bg-red-50 px-4 py-3 text-xs font-medium text-red-900"
+            className="mt-5 rounded-[8px] border border-[#C53030]/35 bg-[#C53030]/8 px-4 py-3 text-[13px] font-medium text-[#C53030]"
           >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="setup-email"
-              className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1612]"
-            >
-              Super Admin email
-            </label>
-            <input
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <CmsField label="Super Admin email" htmlFor="setup-email" required>
+            <CmsInput
               id="setup-email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-[14px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3 text-sm text-[#1B1612]"
             />
-          </div>
+          </CmsField>
 
-          <div>
-            <label
-              htmlFor="setup-key"
-              className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1612]"
-            >
-              Setup key (your AUTH_SECRET)
-            </label>
-            <input
+          <CmsField label="Setup key (your AUTH_SECRET)" htmlFor="setup-key" required>
+            <CmsInput
               id="setup-key"
               type="password"
               required
               value={setupKey}
               onChange={(e) => setSetupKey(e.target.value)}
               placeholder="Paste AUTH_SECRET from Vercel / .env.local"
-              className="mt-1.5 w-full rounded-[14px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3 text-sm text-[#1B1612]"
             />
-          </div>
+          </CmsField>
 
-          <div>
-            <label
-              htmlFor="setup-pass"
-              className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1612]"
-            >
-              New password (min 10 chars)
-            </label>
-            <input
+          <CmsField
+            label="New password (min 10 chars)"
+            htmlFor="setup-pass"
+            required
+          >
+            <CmsInput
               id="setup-pass"
               type="password"
               required
               minLength={10}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-[14px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3 text-sm text-[#1B1612]"
             />
-          </div>
+          </CmsField>
 
-          <div>
-            <label
-              htmlFor="setup-confirm"
-              className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1612]"
-            >
-              Confirm password
-            </label>
-            <input
+          <CmsField label="Confirm password" htmlFor="setup-confirm" required>
+            <CmsInput
               id="setup-confirm"
               type="password"
               required
               minLength={10}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="mt-1.5 w-full rounded-[14px] border border-[#1B1612]/15 bg-[#FBF8F3] px-4 py-3 text-sm text-[#1B1612]"
             />
-          </div>
+          </CmsField>
 
-          <button
+          <CmsButton
             type="submit"
+            variant="primary"
             disabled={loading}
-            className="mt-2 w-full rounded-full bg-[#1B1612] px-6 py-3.5 text-sm font-semibold text-[#FBF8F3] transition-colors hover:bg-[#A44E24] disabled:opacity-60"
+            className="w-full"
           >
-            {loading ? "Saving..." : "Activate Super Admin →"}
-          </button>
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            <span>{loading ? "Activating..." : "Activate Super Admin"}</span>
+          </CmsButton>
         </form>
 
-        <div className="mt-6 border-t border-[#1B1612]/10 pt-4 text-center">
-          <Link href="/admin/login" className="text-xs text-[#1B1612]/65 hover:text-[#A44E24]">
+        <div className="mt-6 border-t border-[#DDE3E7] pt-4 text-center">
+          <Link
+            href="/admin/login"
+            className="text-[13px] font-medium text-[#5B6B75] hover:text-[#0F4C5C]"
+          >
             Already activated? Sign in →
           </Link>
         </div>
