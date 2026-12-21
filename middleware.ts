@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
 function cleanEnv(raw?: string): string {
   if (!raw) return "";
@@ -9,7 +9,7 @@ function cleanEnv(raw?: string): string {
   return val;
 }
 
-export async function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
   if (
@@ -63,21 +63,23 @@ export async function middleware(request: NextRequest) {
       return NextResponse.next();
     }
 
-    // Increment hit count best-effort without slowing down the redirect
-    void fetch(`${supabaseUrl}/rest/v1/Redirect?id=eq.${encodeURIComponent(match.id)}`, {
-      method: "PATCH",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify({
-        hitCount: (match.hitCount || 0) + 1,
-        lastHitAt: new Date().toISOString(),
-      }),
-      signal: AbortSignal.timeout(800),
-    }).catch(() => {});
+    // Increment hit count reliably in background via NextFetchEvent.waitUntil
+    event.waitUntil(
+      fetch(`${supabaseUrl}/rest/v1/Redirect?id=eq.${encodeURIComponent(match.id)}`, {
+        method: "PATCH",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          hitCount: (match.hitCount || 0) + 1,
+          lastHitAt: new Date().toISOString(),
+        }),
+        signal: AbortSignal.timeout(800),
+      }).catch(() => {})
+    );
 
     const target =
       match.toPath.startsWith("http://") || match.toPath.startsWith("https://")

@@ -625,6 +625,13 @@ async function main() {
     });
   }
 
+  try {
+    await prisma.$executeRawUnsafe('GRANT USAGE ON SCHEMA public TO service_role;');
+    await prisma.$executeRawUnsafe('GRANT SELECT, UPDATE ON public."Redirect" TO service_role;');
+  } catch (grantErr) {
+    console.warn("Skipped service_role grant on Redirect:", grantErr);
+  }
+
   console.log(
     `Seeded RBAC, Super Admin (${adminEmail}), blog posts, ${branchRecords.length} branches, ${serviceRecords.length} treatments, ${doctorRecords.length} doctors, ${siteData.results.length} results, and GlobalSettings.`
   );
