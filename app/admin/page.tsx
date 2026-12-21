@@ -7,6 +7,7 @@ import {
   Globe,
   Images,
   Image as ImageIcon,
+  MessageSquareQuote,
   Stethoscope,
   Syringe,
 } from "lucide-react";
@@ -32,6 +33,7 @@ export default async function AdminDashboardPage({
     doctorCount,
     branchCount,
     resultCount,
+    testimonialCount,
     redirectCount,
     recentLogs,
   ] = await Promise.all([
@@ -44,6 +46,7 @@ export default async function AdminDashboardPage({
     prisma.doctor.count({ where: { status: ContentStatus.PUBLISHED } }),
     prisma.branch.count({ where: { status: ContentStatus.PUBLISHED } }),
     prisma.resultCase.count({ where: { status: ContentStatus.PUBLISHED } }),
+    prisma.testimonial.count({ where: { status: ContentStatus.PUBLISHED } }),
     prisma.redirect.count({ where: { isActive: true } }),
     prisma.auditLog.findMany({
       take: 10,
@@ -91,6 +94,13 @@ export default async function AdminDashboardPage({
       desc: "Upload unedited clinical comparisons and enforce written patient consent verification.",
       icon: Images,
       count: `${resultCount} live`,
+    },
+    {
+      href: "/admin/testimonials",
+      title: "Testimonials & Reviews",
+      desc: "Moderate patient quotes and enforce written consent verification before publication.",
+      icon: MessageSquareQuote,
+      count: `${testimonialCount} live`,
     },
     {
       href: "/admin/seo",
