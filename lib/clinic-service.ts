@@ -211,6 +211,13 @@ export async function listAdminBranches() {
   });
 }
 
+export async function listAdminBranchOptions() {
+  return prisma.branch.findMany({
+    orderBy: [{ isFlagship: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true },
+  });
+}
+
 export async function saveAdminBranch(input: SaveBranchInput, adminId: string) {
   const cleanSlug = slugify(input.slug || input.name) || `branch-${Date.now()}`;
   const isPublishing = input.status === ContentStatus.PUBLISHED;
@@ -313,6 +320,13 @@ export async function listAdminDoctors() {
       branches: { include: { branch: { select: { id: true, name: true } } } },
       services: { include: { service: { select: { id: true, title: true } } } },
     },
+  });
+}
+
+export async function listAdminDoctorOptions() {
+  return prisma.doctor.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true },
   });
 }
 
@@ -456,6 +470,13 @@ export async function listAdminTreatments() {
   });
 }
 
+export async function listAdminTreatmentOptions() {
+  return prisma.service.findMany({
+    orderBy: [{ sortOrder: "asc" }, { number: "asc" }],
+    select: { id: true, title: true },
+  });
+}
+
 export async function saveAdminTreatment(input: SaveTreatmentInput, adminId: string) {
   const cleanSlug = slugify(input.slug || input.title) || `treatment-${Date.now()}`;
   const isPublishing = input.status === ContentStatus.PUBLISHED;
@@ -522,21 +543,26 @@ export async function saveAdminTreatment(input: SaveTreatmentInput, adminId: str
       await tx.fAQ.deleteMany({ where: { id: { in: oldFaqIds } } });
     }
 
-    for (let i = 0; i < faqClean.length; i++) {
-      const createdFaq = await tx.fAQ.create({
-        data: {
-          question: faqClean[i].q,
-          answer: faqClean[i].a,
-          sortOrder: i + 1,
-          status: ContentStatus.PUBLISHED,
-        },
-      });
-      await tx.fAQAssociation.create({
-        data: {
+    if (faqClean.length > 0) {
+      const createdFaqs = await Promise.all(
+        faqClean.map((item, i) =>
+          tx.fAQ.create({
+            data: {
+              question: item.q,
+              answer: item.a,
+              sortOrder: i + 1,
+              status: ContentStatus.PUBLISHED,
+            },
+            select: { id: true },
+          })
+        )
+      );
+      await tx.fAQAssociation.createMany({
+        data: createdFaqs.map((createdFaq, i) => ({
           faqId: createdFaq.id,
           serviceId: srv.id,
           sortOrder: i + 1,
-        },
+        })),
       });
     }
 

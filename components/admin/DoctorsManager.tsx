@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ContentStatus } from "@prisma/client";
 import {
   AlertTriangle,
@@ -140,9 +140,14 @@ export function DoctorsManager({
     () => (initialDoctors[0] ? toForm(initialDoctors[0]) : emptyDoctor(1)),
     [initialDoctors]
   );
-  const [form, setForm] = useState<DoctorFormState>(initialSnapshot);
-  const [savedSnapshot, setSavedSnapshot] =
-    useState<DoctorFormState>(initialSnapshot);
+  const [form, setFormState] = useState<DoctorFormState>(initialSnapshot);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const setForm: React.Dispatch<React.SetStateAction<DoctorFormState>> =
+    useCallback((action) => {
+      setFormState(action);
+      setIsDirty(true);
+    }, []);
   const [search, setSearch] = useState("");
   const [activeSection, setActiveSection] = useState("doc-basic");
   const [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({});
@@ -152,11 +157,6 @@ export function DoctorsManager({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [pendingSwitch, setPendingSwitch] = useState<DoctorFormState | null>(null);
   const [toast, setToast] = useState<CmsToastMessage | null>(null);
-
-  const isDirty = useMemo(
-    () => JSON.stringify(form) !== JSON.stringify(savedSnapshot),
-    [form, savedSnapshot]
-  );
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -180,8 +180,8 @@ export function DoctorsManager({
   }, [doctors, search]);
 
   const applySelection = (nextForm: DoctorFormState) => {
-    setForm(nextForm);
-    setSavedSnapshot(nextForm);
+    setFormState(nextForm);
+    setIsDirty(false);
     setFieldErrors({});
     setServerError("");
   };

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ContentStatus } from "@prisma/client";
 import {
   ArrowRight,
   Building2,
@@ -28,7 +27,39 @@ export default async function AdminDashboardPage({
   const admin = await requireAdminPage();
   const params = await searchParams;
 
-  const [
+  const [countsRows, recentLogs] = await Promise.all([
+    prisma.$queryRaw<
+      {
+        publishedCount: number;
+        draftCount: number;
+        mediaCount: number;
+        serviceCount: number;
+        doctorCount: number;
+        branchCount: number;
+        resultCount: number;
+        testimonialCount: number;
+        redirectCount: number;
+      }[]
+    >`
+      SELECT
+        (SELECT COUNT(*)::int FROM "BlogPost" WHERE status = 'PUBLISHED') AS "publishedCount",
+        (SELECT COUNT(*)::int FROM "BlogPost" WHERE status IN ('DRAFT', 'IN_REVIEW')) AS "draftCount",
+        (SELECT COUNT(*)::int FROM "MediaAsset") AS "mediaCount",
+        (SELECT COUNT(*)::int FROM "Service" WHERE status = 'PUBLISHED') AS "serviceCount",
+        (SELECT COUNT(*)::int FROM "Doctor" WHERE status = 'PUBLISHED') AS "doctorCount",
+        (SELECT COUNT(*)::int FROM "Branch" WHERE status = 'PUBLISHED') AS "branchCount",
+        (SELECT COUNT(*)::int FROM "ResultCase" WHERE status = 'PUBLISHED') AS "resultCount",
+        (SELECT COUNT(*)::int FROM "Testimonial" WHERE status = 'PUBLISHED') AS "testimonialCount",
+        (SELECT COUNT(*)::int FROM "Redirect" WHERE "isActive" = true) AS "redirectCount"
+    `,
+    prisma.auditLog.findMany({
+      take: 10,
+      orderBy: { createdAt: "desc" },
+      include: { user: { select: { name: true, email: true } } },
+    }),
+  ]);
+
+  const {
     publishedCount,
     draftCount,
     mediaCount,
@@ -38,25 +69,17 @@ export default async function AdminDashboardPage({
     resultCount,
     testimonialCount,
     redirectCount,
-    recentLogs,
-  ] = await Promise.all([
-    prisma.blogPost.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.blogPost.count({
-      where: { status: { in: [ContentStatus.DRAFT, ContentStatus.IN_REVIEW] } },
-    }),
-    prisma.mediaAsset.count(),
-    prisma.service.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.doctor.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.branch.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.resultCase.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.testimonial.count({ where: { status: ContentStatus.PUBLISHED } }),
-    prisma.redirect.count({ where: { isActive: true } }),
-    prisma.auditLog.findMany({
-      take: 10,
-      orderBy: { createdAt: "desc" },
-      include: { user: { select: { name: true, email: true } } },
-    }),
-  ]);
+  } = countsRows[0] ?? {
+    publishedCount: 0,
+    draftCount: 0,
+    mediaCount: 0,
+    serviceCount: 0,
+    doctorCount: 0,
+    branchCount: 0,
+    resultCount: 0,
+    testimonialCount: 0,
+    redirectCount: 0,
+  };
 
   const stats = [
     { label: "Published blogs", value: publishedCount, href: "/admin/blogs" },

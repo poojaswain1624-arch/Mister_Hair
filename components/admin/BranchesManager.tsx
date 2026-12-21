@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ContentStatus } from "@prisma/client";
 import {
   AlertTriangle,
@@ -90,9 +90,14 @@ export function BranchesManager({
     () => (initialBranches[0] ? { ...initialBranches[0] } : emptyBranch(1)),
     [initialBranches]
   );
-  const [form, setForm] = useState<AdminBranchRecord>(initialSnapshot);
-  const [savedSnapshot, setSavedSnapshot] =
-    useState<AdminBranchRecord>(initialSnapshot);
+  const [form, setFormState] = useState<AdminBranchRecord>(initialSnapshot);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const setForm: React.Dispatch<React.SetStateAction<AdminBranchRecord>> =
+    useCallback((action) => {
+      setFormState(action);
+      setIsDirty(true);
+    }, []);
   const [search, setSearch] = useState("");
   const [activeSection, setActiveSection] = useState("br-basic");
   const [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({});
@@ -104,11 +109,6 @@ export function BranchesManager({
     null
   );
   const [toast, setToast] = useState<CmsToastMessage | null>(null);
-
-  const isDirty = useMemo(
-    () => JSON.stringify(form) !== JSON.stringify(savedSnapshot),
-    [form, savedSnapshot]
-  );
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -132,8 +132,8 @@ export function BranchesManager({
   }, [branches, search]);
 
   const applySelection = (nextForm: AdminBranchRecord) => {
-    setForm({ ...nextForm });
-    setSavedSnapshot({ ...nextForm });
+    setFormState({ ...nextForm });
+    setIsDirty(false);
     setFieldErrors({});
     setServerError("");
   };

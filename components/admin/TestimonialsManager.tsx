@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ContentStatus } from "@prisma/client";
 import {
   AlertTriangle,
@@ -95,8 +95,14 @@ export function TestimonialsManager({
     () => (initialTestimonials[0] ? toForm(initialTestimonials[0]) : emptyForm(1)),
     [initialTestimonials]
   );
-  const [form, setForm] = useState<FormState>(initialSnapshot);
-  const [savedSnapshot, setSavedSnapshot] = useState<FormState>(initialSnapshot);
+  const [form, setFormState] = useState<FormState>(initialSnapshot);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const setForm: React.Dispatch<React.SetStateAction<FormState>> =
+    useCallback((action) => {
+      setFormState(action);
+      setIsDirty(true);
+    }, []);
   const [search, setSearch] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({});
   const [serverError, setServerError] = useState("");
@@ -105,11 +111,6 @@ export function TestimonialsManager({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [pendingSwitch, setPendingSwitch] = useState<FormState | null>(null);
   const [toast, setToast] = useState<CmsToastMessage | null>(null);
-
-  const isDirty = useMemo(
-    () => JSON.stringify(form) !== JSON.stringify(savedSnapshot),
-    [form, savedSnapshot]
-  );
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -133,8 +134,8 @@ export function TestimonialsManager({
   }, [items, search]);
 
   const applySelection = (nextForm: FormState) => {
-    setForm(nextForm);
-    setSavedSnapshot(nextForm);
+    setFormState(nextForm);
+    setIsDirty(false);
     setFieldErrors({});
     setServerError("");
   };

@@ -43,8 +43,18 @@ export default async function AdminBlogsListPage({
           }
         : {}),
     },
-    include: {
-      categories: { include: { category: true } },
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      status: true,
+      authorName: true,
+      updatedAt: true,
+      categories: {
+        select: {
+          category: { select: { name: true } },
+        },
+      },
     },
     orderBy: [{ updatedAt: "desc" }],
   });

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ContentStatus } from "@prisma/client";
 import {
   AlertTriangle,
@@ -269,9 +269,14 @@ export function ResultsManager({
     () => (initialResults[0] ? toForm(initialResults[0]) : emptyResult(1)),
     [initialResults]
   );
-  const [form, setForm] = useState<ResultFormState>(initialSnapshot);
-  const [savedSnapshot, setSavedSnapshot] =
-    useState<ResultFormState>(initialSnapshot);
+  const [form, setFormState] = useState<ResultFormState>(initialSnapshot);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const setForm: React.Dispatch<React.SetStateAction<ResultFormState>> =
+    useCallback((action) => {
+      setFormState(action);
+      setIsDirty(true);
+    }, []);
   const [search, setSearch] = useState("");
   const [activeSection, setActiveSection] = useState("res-details");
   const [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({});
@@ -281,11 +286,6 @@ export function ResultsManager({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [pendingSwitch, setPendingSwitch] = useState<ResultFormState | null>(null);
   const [toast, setToast] = useState<CmsToastMessage | null>(null);
-
-  const isDirty = useMemo(
-    () => JSON.stringify(form) !== JSON.stringify(savedSnapshot),
-    [form, savedSnapshot]
-  );
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -309,8 +309,8 @@ export function ResultsManager({
   }, [results, search]);
 
   const applySelection = (nextForm: ResultFormState) => {
-    setForm(nextForm);
-    setSavedSnapshot(nextForm);
+    setFormState(nextForm);
+    setIsDirty(false);
     setFieldErrors({});
     setServerError("");
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ContentStatus } from "@prisma/client";
@@ -111,54 +111,41 @@ export function BlogEditorForm({
   const [toast, setToast] = useState<CmsToastMessage | null>(null);
   const [inlineError, setInlineError] = useState("");
 
-  const currentSnapshot = useMemo(
-    () =>
-      JSON.stringify({
-        title,
-        slug,
-        excerpt,
-        contentHtml,
-        authorName,
-        categoryName,
-        tagsCsv,
-        featuredImageUrl,
-        featuredImageAlt,
-        scheduledFor,
-        metaTitle,
-        metaDescription,
-        canonicalUrl,
-        robotsIndex,
-        robotsFollow,
-        ogTitle,
-        ogDescription,
-        ogImageUrl,
-        sitemapEnabled,
-      }),
-    [
-      title,
-      slug,
-      excerpt,
-      contentHtml,
-      authorName,
-      categoryName,
-      tagsCsv,
-      featuredImageUrl,
-      featuredImageAlt,
-      scheduledFor,
-      metaTitle,
-      metaDescription,
-      canonicalUrl,
-      robotsIndex,
-      robotsFollow,
-      ogTitle,
-      ogDescription,
-      ogImageUrl,
-      sitemapEnabled,
-    ]
-  );
+  const [isDirty, setIsDirty] = useState(false);
+  const isFirstRenderRef = useRef(true);
+  const justSavedRef = useRef(false);
 
-  const [savedSnapshot, setSavedSnapshot] = useState(currentSnapshot);
-  const isDirty = currentSnapshot !== savedSnapshot;
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
+    if (justSavedRef.current) {
+      justSavedRef.current = false;
+      return;
+    }
+    setIsDirty(true);
+  }, [
+    title,
+    slug,
+    excerpt,
+    contentHtml,
+    authorName,
+    categoryName,
+    tagsCsv,
+    featuredImageUrl,
+    featuredImageAlt,
+    scheduledFor,
+    metaTitle,
+    metaDescription,
+    canonicalUrl,
+    robotsIndex,
+    robotsFollow,
+    ogTitle,
+    ogDescription,
+    ogImageUrl,
+    sitemapEnabled,
+  ]);
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -241,8 +228,9 @@ export function BlogEditorForm({
         return;
       }
 
+      justSavedRef.current = true;
+      setIsDirty(false);
       setRevisionSummary("");
-      setSavedSnapshot(currentSnapshot);
       setToast({
         id: Date.now(),
         type: "success",

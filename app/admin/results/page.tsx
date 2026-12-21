@@ -1,9 +1,9 @@
 import { CmsShell } from "@/components/admin/ui/CmsShell";
 import { ResultsManager } from "@/components/admin/ResultsManager";
 import {
-  listAdminDoctors,
+  listAdminDoctorOptions,
   listAdminResults,
-  listAdminTreatments,
+  listAdminTreatmentOptions,
 } from "@/lib/clinic-service";
 import { hasPermission, requireAdminPage } from "@/lib/rbac";
 
@@ -13,8 +13,8 @@ export default async function AdminResultsPage() {
   const admin = await requireAdminPage("results:read");
   const [results, doctors, treatments] = await Promise.all([
     listAdminResults(),
-    listAdminDoctors(),
-    listAdminTreatments(),
+    listAdminDoctorOptions(),
+    listAdminTreatmentOptions(),
   ]);
   const canManage = hasPermission(admin, "results:manage");
 
@@ -22,8 +22,8 @@ export default async function AdminResultsPage() {
     <CmsShell userName={admin.name} roleName={admin.roles[0] ?? "Staff"}>
       <ResultsManager
         initialResults={results}
-        doctors={doctors.map((d) => ({ id: d.id, name: d.name }))}
-        services={treatments.map((t) => ({ id: t.id, title: t.title }))}
+        doctors={doctors}
+        services={treatments}
         canManage={canManage}
       />
     </CmsShell>

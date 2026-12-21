@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowRightLeft,
@@ -48,9 +48,15 @@ export function SeoManager({
   const [tab, setTab] = useState<"global" | "redirects">(
     canManageSeo ? "global" : "redirects"
   );
-  const [settings, setSettings] = useState<GlobalSeoSettingsData>(initialSettings);
-  const [savedSnapshot, setSavedSnapshot] =
+  const [settings, setSettingsState] =
     useState<GlobalSeoSettingsData>(initialSettings);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const setSettings: React.Dispatch<React.SetStateAction<GlobalSeoSettingsData>> =
+    useCallback((action) => {
+      setSettingsState(action);
+      setIsDirty(true);
+    }, []);
   const [savingSettings, setSavingSettings] = useState(false);
 
   const [redirects, setRedirects] =
@@ -69,11 +75,6 @@ export function SeoManager({
   } | null>(null);
   const [deletingRedirect, setDeletingRedirect] = useState(false);
   const [toast, setToast] = useState<CmsToastMessage | null>(null);
-
-  const isDirty = useMemo(
-    () => JSON.stringify(settings) !== JSON.stringify(savedSnapshot),
-    [settings, savedSnapshot]
-  );
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -104,7 +105,7 @@ export function SeoManager({
         });
         return;
       }
-      setSavedSnapshot(settings);
+      setIsDirty(false);
       setToast({
         id: Date.now(),
         type: "success",

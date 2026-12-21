@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -13,53 +14,69 @@ export interface AuthenticatedAdmin {
 
 /**
  * Resolves the currently signed-in admin user from the HTTP-only cookie and DB.
+ * Cached per-request via React cache() and selects only auth/RBAC fields.
  * Returns null if unauthenticated, inactive, or session was revoked.
  */
-export async function getCurrentAdmin(): Promise<AuthenticatedAdmin | null> {
-  const store = await cookies();
-  const rawToken = store.get(SESSION_COOKIE_NAME)?.value;
-  if (!rawToken) return null;
+export const getCurrentAdmin = cache(
+  async (): Promise<AuthenticatedAdmin | null> => {
+    const store = await cookies();
+    const rawToken = store.get(SESSION_COOKIE_NAME)?.value;
+    if (!rawToken) return null;
 
-  const payload = verifySessionToken(rawToken);
-  if (!payload) return null;
+    const payload = verifySessionToken(rawToken);
+    if (!payload) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: payload.userId },
-    include: {
-      roles: {
-        include: {
-          role: {
-            include: {
-              permissions: {
-                include: { permission: true },
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        isActive: true,
+        sessionVersion: true,
+        roles: {
+          select: {
+            role: {
+              select: {
+                name: true,
+                permissions: {
+                  select: {
+                    permission: {
+                      select: {
+                        resource: true,
+                        action: true,
+                      },
+                    },
+                  },
+                },
               },
             },
           },
         },
       },
-    },
-  });
+    });
 
-  if (!user || !user.isActive || user.sessionVersion !== payload.sessionVersion) {
-    return null;
-  }
-
-  const roles = user.roles.map((ur) => ur.role.name);
-  const permissions = new Set<string>();
-  for (const ur of user.roles) {
-    for (const rp of ur.role.permissions) {
-      permissions.add(`${rp.permission.resource}:${rp.permission.action}`);
+    if (!user || !user.isActive || user.sessionVersion !== payload.sessionVersion) {
+      return null;
     }
-  }
 
-  return {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    roles,
-    permissions,
-  };
-}
+    const roles = user.roles.map((ur) => ur.role.name);
+    const permissions = new Set<string>();
+    for (const ur of user.roles) {
+      for (const rp of ur.role.permissions) {
+        permissions.add(`${rp.permission.resource}:${rp.permission.action}`);
+      }
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      roles,
+      permissions,
+    };
+  }
+);
 
 /**
  * Checks whether an authenticated admin holds a specific resource:action permission.

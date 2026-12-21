@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -11,6 +11,7 @@ import {
   Images,
   Image as ImageIcon,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Menu,
   MessageSquareQuote,
@@ -49,6 +50,11 @@ export function CmsShell({
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -90,27 +96,40 @@ export function CmsShell({
 
         <nav aria-label="CMS sidebar navigation" className="space-y-1 p-3">
           {NAV_LINKS.map((item) => {
-            const active = item.exact
+            const matchesPath = item.exact
               ? pathname === item.href
               : pathname.startsWith(item.href);
+            const isPending = pendingHref === item.href;
+            const active = pendingHref ? isPending : matchesPath;
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setDrawerOpen(false)}
-                className={`flex h-10 items-center gap-3 rounded-[8px] px-3 text-[14px] font-medium transition-colors ${
+                prefetch={true}
+                onClick={() => {
+                  if (item.href !== pathname) {
+                    setPendingHref(item.href);
+                  }
+                  setDrawerOpen(false);
+                }}
+                className={`flex h-10 items-center justify-between gap-3 rounded-[8px] px-3 text-[14px] font-medium transition-colors ${
                   active
                     ? "bg-[#0F4C5C] font-semibold text-white shadow-xs"
                     : "text-[#5B6B75] hover:bg-[#F6F8F9] hover:text-[#16232B]"
                 }`}
               >
-                <Icon
-                  className={`h-[18px] w-[18px] shrink-0 ${
-                    active ? "text-white" : "text-[#5B6B75]"
-                  }`}
-                />
-                <span className="truncate">{item.label}</span>
+                <span className="flex min-w-0 items-center gap-3">
+                  <Icon
+                    className={`h-[18px] w-[18px] shrink-0 ${
+                      active ? "text-white" : "text-[#5B6B75]"
+                    }`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {isPending && (
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-white/90" />
+                )}
               </Link>
             );
           })}
