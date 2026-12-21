@@ -1,5 +1,12 @@
 "use server";
 
+import {
+  sendToGoogleSheet,
+  sendToLeadSquared,
+  type DeliveryResult,
+} from "@/lib/crm-delivery";
+import { prisma } from "@/lib/prisma";
+
 export interface ContactFormValues {
   name: string;
   email: string;
@@ -17,108 +24,9 @@ export interface ContactActionState {
   fieldErrors?: Partial<Record<keyof ContactFormValues, string>>;
 }
 
-interface DeliveryResult {
-  target: string;
-  ok: boolean;
-  detail?: string;
-}
-
-async function sendToGoogleSheet(
-  url: string,
-  values: ContactFormValues
-): Promise<DeliveryResult> {
-  const params = new URLSearchParams({
-    name: values.name,
-    phone: values.phone,
-    email: values.email,
-    hairIssue: values.concern,
-    duration: "",
-    notes: `Preferred date: ${values.date} | Preferred clinic: ${values.preferredClinic}`,
-    source: "misterhair.in/contact",
-  });
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-    body: params.toString(),
-    redirect: "follow",
-    signal: AbortSignal.timeout(12000),
-  });
-
-  const text = await response.text();
-  if (!response.ok) {
-    return {
-      target: "google_sheet",
-      ok: false,
-      detail: `HTTP ${response.status}: ${text.slice(0, 200)}`,
-    };
-  }
-
-  try {
-    const json = JSON.parse(text) as { ok?: boolean; error?: string };
-    if (json.ok === false) {
-      return {
-        target: "google_sheet",
-        ok: false,
-        detail: json.error || "Apps Script returned ok: false",
-      };
-    }
-  } catch {
-    // Non-JSON 2xx response from Apps Script redirect still indicates delivery succeeded.
-  }
-
-  return { target: "google_sheet", ok: true };
-}
-
-async function sendToLeadSquared(
-  url: string,
-  values: ContactFormValues
-): Promise<DeliveryResult> {
-  const payload = {
-    name: values.name,
-    FirstName: values.name,
-    phone: values.phone,
-    Phone: values.phone,
-    email: values.email,
-    EmailAddress: values.email,
-    concern: values.concern,
-    preferredClinic: values.preferredClinic,
-    preferredDate: values.date,
-    notes: `Preferred date: ${values.date} | Preferred clinic: ${values.preferredClinic} | Concern: ${values.concern}`,
-    source: "misterhair.in",
-    Source: "Website - misterhair.in",
-  };
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(12000),
-  });
-
-  const text = await response.text();
-  if (!response.ok) {
-    return {
-      target: "leadsquared",
-      ok: false,
-      detail: `HTTP ${response.status}: ${text.slice(0, 200)}`,
-    };
-  }
-
-  try {
-    const json = JSON.parse(text) as { status?: string; message?: string };
-    if (json.status && json.status.toLowerCase() === "error") {
-      return {
-        target: "leadsquared",
-        ok: false,
-        detail: json.message || "LeadSquared returned Error status",
-      };
-    }
-  } catch {
-    // Ignore non-JSON body on 2xx
-  }
-
-  return { target: "leadsquared", ok: true };
+function cleanOptionalField(value: FormDataEntryValue | null, max = 160): string | null {
+  const s = String(value ?? "").trim();
+  return s ? s.slice(0, max) : null;
 }
 
 export async function submitConsultationRequest(
@@ -133,6 +41,13 @@ export async function submitConsultationRequest(
     preferredClinic: String(formData.get("preferredClinic") ?? "").trim(),
     date: String(formData.get("date") ?? "").trim(),
   };
+
+  const utmSource = cleanOptionalField(formData.get("utmSource"));
+  const utmMedium = cleanOptionalField(formData.get("utmMedium"));
+  const utmCampaign = cleanOptionalField(formData.get("utmCampaign"));
+  const utmTerm = cleanOptionalField(formData.get("utmTerm"));
+  const utmContent = cleanOptionalField(formData.get("utmContent"));
+  const sourcePage = cleanOptionalField(formData.get("sourcePage")) ?? "/contact";
 
   const fieldErrors: ContactActionState["fieldErrors"] = {};
 
@@ -188,24 +103,78 @@ export async function submitConsultationRequest(
     };
   }
 
+  const deliveryPayload = {
+    ...values,
+    utmSource,
+    utmMedium,
+    utmCampaign,
+    utmTerm,
+    utmContent,
+    sourcePage,
+  };
+
+  const activeTargets: ("google_sheet" | "leadsquared")[] = [];
   const tasks: Promise<DeliveryResult>[] = [];
-  if (sheetUrl) tasks.push(sendToGoogleSheet(sheetUrl, values));
-  if (leadSquaredUrl) tasks.push(sendToLeadSquared(leadSquaredUrl, values));
+  if (sheetUrl) {
+    activeTargets.push("google_sheet");
+    tasks.push(sendToGoogleSheet(sheetUrl, deliveryPayload));
+  }
+  if (leadSquaredUrl) {
+    activeTargets.push("leadsquared");
+    tasks.push(sendToLeadSquared(leadSquaredUrl, deliveryPayload));
+  }
 
   const settled = await Promise.allSettled(tasks);
   const results: DeliveryResult[] = settled.map((item, index) => {
     if (item.status === "fulfilled") return item.value;
     return {
-      target: index === 0 && sheetUrl ? "google_sheet" : "leadsquared",
+      target: activeTargets[index] ?? "google_sheet",
       ok: false,
       detail: item.reason instanceof Error ? item.reason.message : String(item.reason),
     };
   });
 
+  const sheetRes = results.find((r) => r.target === "google_sheet");
+  const lsqRes = results.find((r) => r.target === "leadsquared");
+
   for (const res of results) {
     if (!res.ok) {
       console.error(`[ContactForm] Delivery failed for ${res.target}: ${res.detail}`);
     }
+  }
+
+  // Record enquiry submission & sync results cleanly in PostgreSQL without blocking booking response
+  try {
+    await prisma.enquirySubmission.create({
+      data: {
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        concern: values.concern,
+        preferredClinic: values.preferredClinic,
+        preferredDate: values.date,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        utmTerm,
+        utmContent,
+        sourcePage,
+        googleSheetOk: Boolean(sheetRes?.ok),
+        googleSheetDetail: sheetRes
+          ? sheetRes.ok
+            ? "Synced"
+            : sheetRes.detail ?? "Failed"
+          : "Not configured",
+        leadSquaredOk: Boolean(lsqRes?.ok),
+        leadSquaredDetail: lsqRes
+          ? lsqRes.ok
+            ? "Synced"
+            : lsqRes.detail ?? "Failed"
+          : "Not configured",
+      },
+    });
+  } catch (dbErr) {
+    console.error("[ContactForm] Failed to log enquiry to DB:", dbErr);
   }
 
   const anySucceeded = results.some((r) => r.ok);

@@ -87,6 +87,10 @@ const PERMISSIONS = [
   ["doctors", "manage", "Create, edit, publish, and verify doctors"],
   ["results", "read", "View before-and-after clinical results in CMS"],
   ["results", "manage", "Create, edit, publish, and verify patient consent on results"],
+  ["testimonials", "read", "View patient testimonials in CMS"],
+  ["testimonials", "manage", "Create, edit, verify consent, and publish testimonials"],
+  ["enquiries", "read", "View logged website enquiries and CRM sync status"],
+  ["enquiries", "manage", "Update enquiry follow-up status, notes, and retry CRM sync"],
   ["media", "read", "Browse media library"],
   ["media", "upload", "Upload images to media library"],
   ["media", "delete", "Delete unused media assets"],
@@ -113,6 +117,10 @@ const ROLE_PERMISSION_MAP = {
     "doctors:manage",
     "results:read",
     "results:manage",
+    "testimonials:read",
+    "testimonials:manage",
+    "enquiries:read",
+    "enquiries:manage",
     "media:read",
     "media:upload",
     "media:delete",
@@ -155,11 +163,22 @@ const ROLE_PERMISSION_MAP = {
     "doctors:read",
     "results:read",
     "results:manage",
+    "testimonials:read",
+    "testimonials:manage",
+    "enquiries:read",
+    "enquiries:manage",
     "media:read",
     "media:upload",
     "seo:manage",
   ],
-  "Branch Manager": ["blogs:read", "branches:read", "branches:manage", "doctors:read", "media:read"],
+  "Branch Manager": [
+    "blogs:read",
+    "branches:read",
+    "branches:manage",
+    "doctors:read",
+    "enquiries:read",
+    "media:read",
+  ],
   Developer: [
     "blogs:read",
     "branches:read",
@@ -567,8 +586,47 @@ async function main() {
     });
   }
 
+  await prisma.globalSettings.upsert({
+    where: { key: "default" },
+    update: {},
+    create: {
+      key: "default",
+      siteName: siteData.brand.name,
+      defaultTitle: `${siteData.brand.name} — Surgeon-Led Hair Restoration Clinic`,
+      titleTemplate: `%s | ${siteData.brand.name}`,
+      defaultDescription:
+        "Surgeon-led hair restoration clinic combining digital trichoscopy, FUE & DHI implantation, and medical hair therapy in a calm clinical setting.",
+      defaultOgImageUrl: "/assets/hero-stock.webp",
+      phoneDisplay: siteData.contact.phoneDisplay,
+      whatsappNumber: siteData.contact.whatsappNumber,
+      contactEmail: siteData.contact.email,
+      robotsAllowIndex: true,
+      updatedById: adminUser.id,
+    },
+  });
+
+  const existingTestimonials = await prisma.testimonial.count();
+  if (existingTestimonials === 0) {
+    await prisma.testimonial.create({
+      data: {
+        patientName: "Patient Initials (Draft Sample)",
+        city: "Sadashivanagar, Bengaluru",
+        treatmentLabel: "FUE Hair Transplant",
+        rating: 5,
+        quote:
+          "Replace with an approved, consented patient experience note before publishing.",
+        consentVerified: false,
+        consentRef: "",
+        sortOrder: 1,
+        status: ContentStatus.DRAFT,
+        createdById: adminUser.id,
+        updatedById: adminUser.id,
+      },
+    });
+  }
+
   console.log(
-    `Seeded RBAC, Super Admin (${adminEmail}), blog posts, ${branchRecords.length} branches, ${serviceRecords.length} treatments, ${doctorRecords.length} doctors, and ${siteData.results.length} results.`
+    `Seeded RBAC, Super Admin (${adminEmail}), blog posts, ${branchRecords.length} branches, ${serviceRecords.length} treatments, ${doctorRecords.length} doctors, ${siteData.results.length} results, and GlobalSettings.`
   );
 }
 

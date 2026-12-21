@@ -17,6 +17,14 @@ enum ContentStatus {
   ARCHIVED
 }
 
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  SCHEDULED
+  CLOSED
+  SPAM
+}
+
 model User {
   id                String             @id @default(cuid())
   email             String             @unique
@@ -451,4 +459,71 @@ model UserBranchScope {
   branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
 
   @@id([userId, branchId])
+}
+
+model Testimonial {
+  id              String        @id @default(cuid())
+  patientName     String
+  city            String        @default("Bengaluru")
+  treatmentLabel  String        @default("Hair Restoration")
+  rating          Int           @default(5)
+  quote           String
+  consentVerified Boolean       @default(false)
+  consentRef      String?
+  sortOrder       Int           @default(0)
+  status          ContentStatus @default(DRAFT)
+  publishedAt     DateTime?
+  createdById     String?
+  updatedById     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+model EnquirySubmission {
+  id                String        @id @default(cuid())
+  name              String
+  email             String
+  phone             String
+  concern           String
+  preferredClinic   String
+  preferredDate     String
+  utmSource         String?
+  utmMedium         String?
+  utmCampaign       String?
+  utmTerm           String?
+  utmContent        String?
+  sourcePage        String        @default("/contact")
+  googleSheetOk     Boolean       @default(false)
+  googleSheetDetail String?
+  leadSquaredOk     Boolean       @default(false)
+  leadSquaredDetail String?
+  leadStatus        EnquiryStatus @default(NEW)
+  staffNotes        String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([createdAt, leadStatus])
+}
+
+model GlobalSettings {
+  id                     String   @id @default(cuid())
+  key                    String   @unique @default("default")
+  siteName               String   @default("Mister Hair")
+  defaultTitle           String   @default("Mister Hair — Surgeon-Led Hair Restoration Clinic")
+  titleTemplate          String   @default("%s | Mister Hair")
+  defaultDescription     String   @default("Surgeon-led hair restoration clinic combining digital trichoscopy, FUE & DHI implantation, and medical hair therapy in a calm clinical setting.")
+  defaultOgImageUrl      String   @default("/assets/hero-stock.webp")
+  phoneDisplay           String   @default("+91 73386 71338")
+  whatsappNumber         String   @default("917338671338")
+  contactEmail           String   @default("reachus@misterhair.in")
+  googleSiteVerification String?
+  googleAnalyticsId      String?
+  metaPixelId            String?
+  instagramUrl           String?
+  youtubeUrl             String?
+  robotsAllowIndex       Boolean  @default(true)
+  updatedById            String?
+  updatedAt              DateTime @updatedAt
 }

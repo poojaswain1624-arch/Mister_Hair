@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useActionState } from "react";
+import React, { useActionState, useEffect, useState } from "react";
 import { siteData } from "@/data/site";
 import {
   submitConsultationRequest,
@@ -29,6 +29,26 @@ export function ContactForm() {
     submitConsultationRequest,
     initialState
   );
+  const [utm, setUtm] = useState({
+    utmSource: "",
+    utmMedium: "",
+    utmCampaign: "",
+    utmTerm: "",
+    utmContent: "",
+    sourcePage: "/contact",
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setUtm({
+      utmSource: params.get("utm_source") ?? "",
+      utmMedium: params.get("utm_medium") ?? "",
+      utmCampaign: params.get("utm_campaign") ?? "",
+      utmTerm: params.get("utm_term") ?? "",
+      utmContent: params.get("utm_content") ?? "",
+      sourcePage: window.location.pathname || "/contact",
+    });
+  }, []);
 
   const todayIso = new Date().toISOString().split("T")[0];
 
@@ -38,6 +58,12 @@ export function ContactForm() {
       noValidate
       className="rounded-[28px] border border-[#1B1612]/12 bg-[#F3EBDF]/65 p-6 sm:p-10"
     >
+      <input type="hidden" name="utmSource" value={utm.utmSource} />
+      <input type="hidden" name="utmMedium" value={utm.utmMedium} />
+      <input type="hidden" name="utmCampaign" value={utm.utmCampaign} />
+      <input type="hidden" name="utmTerm" value={utm.utmTerm} />
+      <input type="hidden" name="utmContent" value={utm.utmContent} />
+      <input type="hidden" name="sourcePage" value={utm.sourcePage} />
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A44E24]">
           REQUEST APPOINTMENT

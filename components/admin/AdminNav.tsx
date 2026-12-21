@@ -7,10 +7,13 @@ import {
   Building2,
   ExternalLink,
   FileText,
+  Globe,
   Images,
   Image as ImageIcon,
+  Inbox,
   LayoutDashboard,
   LogOut,
+  MessageSquareQuote,
   Stethoscope,
   Syringe,
 } from "lucide-react";
@@ -40,6 +43,9 @@ export function AdminNav({
     { href: "/admin/doctors", label: "Doctors", icon: Stethoscope, exact: false },
     { href: "/admin/branches", label: "Branches", icon: Building2, exact: false },
     { href: "/admin/results", label: "Results", icon: Images, exact: false },
+    { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote, exact: false },
+    { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, exact: false },
+    { href: "/admin/seo", label: "SEO", icon: Globe, exact: false },
     { href: "/admin/media", label: "Media", icon: ImageIcon, exact: false },
   ];
 

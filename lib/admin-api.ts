@@ -15,7 +15,9 @@ export function handleAdminApiError(err: unknown, label: string, fallbackMessage
   if (
     msg.includes("already exists") ||
     msg.includes("required") ||
-    msg.includes("Invalid")
+    msg.includes("Invalid") ||
+    msg.includes("must be") ||
+    msg.includes("Cannot")
   ) {
     return NextResponse.json({ error: msg }, { status: 400 });
   }

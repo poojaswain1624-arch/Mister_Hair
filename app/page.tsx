@@ -9,6 +9,7 @@ import { ProcessSection } from "@/components/ProcessSection";
 import { ResultsSection } from "@/components/ResultsSection";
 import { DoctorsSection } from "@/components/DoctorsSection";
 import { ClinicsSection } from "@/components/ClinicsSection";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
 
 export const revalidate = 60;
@@ -36,6 +37,7 @@ export default async function HomePage() {
       <TechnologySection />
       <ProcessSection />
       <ResultsSection />
+      <TestimonialsSection />
       <DoctorsSection />
       <ClinicsSection clinics={resolvedClinics} />
       <FinalCtaSection />
