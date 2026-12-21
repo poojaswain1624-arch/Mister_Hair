@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { siteData } from "@/data/site";
 import { getGlobalSettings } from "@/lib/engagement-service";
+import { getActivePublicSnippets } from "@/lib/snippet-service";
 import { getMedicalClinicJsonLd, getPhysiciansJsonLd } from "@/lib/seo";
 import { SiteShell } from "@/components/SiteShell";
 
@@ -82,7 +83,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getGlobalSettings();
+  const [settings, snippets] = await Promise.all([
+    getGlobalSettings(),
+    getActivePublicSnippets(),
+  ]);
   const clinicLd = getMedicalClinicJsonLd();
   const physiciansLd = getPhysiciansJsonLd();
   const gaId = /^(G|AW|GT)-[A-Z0-9-]+$/i.test(settings.googleAnalyticsId)
@@ -113,7 +117,7 @@ export default async function RootLayout({
             __html: JSON.stringify([clinicLd, ...physiciansLd]),
           }}
         />
-        <SiteShell>{children}</SiteShell>
+        <SiteShell snippets={snippets}>{children}</SiteShell>
       </body>
     </html>
   );

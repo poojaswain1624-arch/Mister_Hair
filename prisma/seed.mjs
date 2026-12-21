@@ -96,6 +96,7 @@ const PERMISSIONS = [
   ["media", "delete", "Delete unused media assets"],
   ["seo", "manage", "Edit SEO metadata, canonical URLs, and schema markup"],
   ["redirects", "manage", "Create and edit 301 redirects"],
+  ["snippets", "manage", "Create, edit, and toggle custom header/footer code snippets"],
   ["users", "manage", "Manage staff accounts and role assignments"],
   ["audit", "read", "View security and content audit logs"],
 ];
@@ -126,6 +127,7 @@ const ROLE_PERMISSION_MAP = {
     "media:delete",
     "seo:manage",
     "redirects:manage",
+    "snippets:manage",
     "audit:read",
   ],
   "SEO Manager": [
@@ -188,6 +190,7 @@ const ROLE_PERMISSION_MAP = {
     "media:read",
     "seo:manage",
     "redirects:manage",
+    "snippets:manage",
     "audit:read",
   ],
 };

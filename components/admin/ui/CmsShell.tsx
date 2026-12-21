@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
+  Code2,
   ExternalLink,
   FileText,
   Globe,
@@ -34,6 +35,12 @@ const NAV_LINKS = [
     exact: false,
   },
   { href: "/admin/seo", label: "SEO", icon: Globe, exact: false },
+  {
+    href: "/admin/custom-code",
+    label: "Custom Code",
+    icon: Code2,
+    exact: false,
+  },
   { href: "/admin/media", label: "Media", icon: ImageIcon, exact: false },
 ];
 

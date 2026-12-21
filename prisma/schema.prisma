@@ -527,3 +527,50 @@ model GlobalSettings {
   updatedById            String?
   updatedAt              DateTime @updatedAt
 }
+
+enum SnippetType {
+  HTML
+  JS
+  CSS
+}
+
+enum SnippetLocation {
+  HEADER
+  BODY_OPEN
+  FOOTER
+}
+
+enum SnippetDisplayScope {
+  ALL_PAGES
+  HOME
+  TREATMENTS
+  BLOG_POSTS
+  SPECIFIC_PATHS
+}
+
+enum SnippetDevice {
+  ALL
+  DESKTOP
+  MOBILE
+}
+
+model CodeSnippet {
+  id           String              @id @default(cuid())
+  name         String
+  snippetType  SnippetType         @default(HTML)
+  location     SnippetLocation     @default(HEADER)
+  displayScope SnippetDisplayScope @default(ALL_PAGES)
+  includePaths String[]            @default([])
+  excludePaths String[]            @default([])
+  deviceType   SnippetDevice       @default(ALL)
+  code         String
+  notes        String?
+  priority     Int                 @default(10)
+  isActive     Boolean             @default(true)
+  createdById  String?
+  updatedById  String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([isActive, location, priority])
+}
