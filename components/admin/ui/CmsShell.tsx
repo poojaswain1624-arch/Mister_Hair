@@ -19,6 +19,7 @@ import {
   MessageSquareQuote,
   Stethoscope,
   Syringe,
+  Users,
   X,
 } from "lucide-react";
 
@@ -44,6 +45,12 @@ const NAV_LINKS = [
     exact: false,
   },
   { href: "/admin/media", label: "Media", icon: ImageIcon, exact: false },
+  {
+    href: "/admin/users",
+    label: "Staff & Logs",
+    icon: Users,
+    exact: false,
+  },
 ];
 
 export function CmsShell({

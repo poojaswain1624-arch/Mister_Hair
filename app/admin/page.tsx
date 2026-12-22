@@ -243,6 +243,15 @@ export default async function AdminDashboardPage({
         className="mt-8"
         title="Recent CMS activity"
         description="Latest content and configuration updates recorded in the audit log."
+        headerActions={
+          <Link
+            href="/admin/users?tab=audit"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0F4C5C] hover:underline"
+          >
+            <span>View all audit logs</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        }
       >
         {recentLogs.length === 0 ? (
           <p className="text-[14px] text-[#5B6B75]">
