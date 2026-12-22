@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   buildExecutableHtml,
-  matchesSnippetDevice,
   matchesSnippetPath,
   type PublicCodeSnippet,
   type SnippetLocationValue,
@@ -68,22 +67,30 @@ export function CustomCodeInjector({
 }) {
   const pathname = usePathname() || "/";
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [viewportWidth, setViewportWidth] = useState<number>(1280);
+  const [deviceBucket, setDeviceBucket] = useState<"desktop" | "mobile" | null>(
+    null
+  );
 
   useEffect(() => {
-    const syncWidth = () => setViewportWidth(window.innerWidth);
-    syncWidth();
-    window.addEventListener("resize", syncWidth);
-    return () => window.removeEventListener("resize", syncWidth);
+    const syncDevice = () => {
+      const next = window.innerWidth < 768 ? "mobile" : "desktop";
+      setDeviceBucket((prev) => (prev === next ? prev : next));
+    };
+    syncDevice();
+    window.addEventListener("resize", syncDevice);
+    return () => window.removeEventListener("resize", syncDevice);
   }, []);
 
   useEffect(() => {
-    const matching = snippets.filter(
-      (s) =>
-        s.location === location &&
-        matchesSnippetPath(s, pathname) &&
-        matchesSnippetDevice(s.deviceType, viewportWidth)
-    );
+    if (!deviceBucket) return;
+
+    const matching = snippets.filter((s) => {
+      if (s.location !== location) return false;
+      if (!matchesSnippetPath(s, pathname)) return false;
+      if (s.deviceType === "DESKTOP" && deviceBucket !== "desktop") return false;
+      if (s.deviceType === "MOBILE" && deviceBucket !== "mobile") return false;
+      return true;
+    });
 
     const mountTarget =
       location === "HEADER" ? document.head : containerRef.current;
@@ -107,7 +114,7 @@ export function CustomCodeInjector({
         }
       }
     };
-  }, [snippets, location, pathname, viewportWidth]);
+  }, [snippets, location, pathname, deviceBucket]);
 
   if (location === "HEADER") {
     return null;
