@@ -11,6 +11,7 @@ import {
   Globe,
   Images,
   Image as ImageIcon,
+  Inbox,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -34,6 +35,7 @@ const NAV_LINKS = [
     icon: MessageSquareQuote,
     exact: false,
   },
+  { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, exact: false },
   { href: "/admin/seo", label: "SEO", icon: Globe, exact: false },
   {
     href: "/admin/custom-code",
