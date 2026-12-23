@@ -272,11 +272,14 @@ export function UsersAndAuditManager({
           (a, b) => Number(b.isActive) - Number(a.isActive) || a.name.localeCompare(b.name)
         );
       });
+      const hadPasswordUpdate = Boolean(form.password.trim());
       applySelection(toForm(saved));
       setToast({
         id: Date.now(),
         type: "success",
-        text: `Saved "${saved.name}" (${saved.isActive ? "Active" : "Inactive"}).`,
+        text: `Saved "${saved.name}" (${saved.isActive ? "Active" : "Inactive"}${
+          hadPasswordUpdate ? " · password updated" : ""
+        }).`,
       });
     } catch {
       const msg = "Network error while saving staff account.";
@@ -619,6 +622,7 @@ export function UsersAndAuditManager({
                     id="staff-name"
                     type="text"
                     required
+                    autoComplete="off"
                     hasError={Boolean(fieldErrors.name)}
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -637,6 +641,7 @@ export function UsersAndAuditManager({
                     id="staff-email"
                     type="email"
                     required
+                    autoComplete="off"
                     hasError={Boolean(fieldErrors.email)}
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}

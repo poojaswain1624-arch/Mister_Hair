@@ -40,7 +40,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const valid = verifyPassword(parsed.data.password, user.passwordHash);
+    const trimmedPassword = parsed.data.password.trim();
+    const valid =
+      verifyPassword(parsed.data.password, user.passwordHash) ||
+      (trimmedPassword.length > 0 &&
+        trimmedPassword !== parsed.data.password &&
+        verifyPassword(trimmedPassword, user.passwordHash));
     if (!valid) {
       await writeAuditLog({
         userId: user.id,
