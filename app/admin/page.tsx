@@ -12,7 +12,7 @@ import {
   Syringe,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { requireAdminPage } from "@/lib/rbac";
+import { hasPermission, requireAdminPage } from "@/lib/rbac";
 import { CmsShell } from "@/components/admin/ui/CmsShell";
 import { CmsPageHeader } from "@/components/admin/ui/CmsPageHeader";
 import { CmsCard } from "@/components/admin/ui/CmsControls";
@@ -26,6 +26,13 @@ export default async function AdminDashboardPage({
 }) {
   const admin = await requireAdminPage();
   const params = await searchParams;
+  const isSuperAdmin = admin.roles.includes("Super Admin");
+  const canCreateBlog = hasPermission(admin, "blogs:create");
+  const canReadBlogs = hasPermission(admin, "blogs:read");
+  const canReadMedia = hasPermission(admin, "media:read");
+  const canReadAudit = hasPermission(admin, "audit:read");
+  const canAccessAny = (perms: string[]) =>
+    perms.some((p) => hasPermission(admin, p));
 
   const [countsRows, recentLogs] = await Promise.all([
     prisma.$queryRaw<
@@ -52,11 +59,13 @@ export default async function AdminDashboardPage({
         (SELECT COUNT(*)::int FROM "Testimonial" WHERE status = 'PUBLISHED') AS "testimonialCount",
         (SELECT COUNT(*)::int FROM "Redirect" WHERE "isActive" = true) AS "redirectCount"
     `,
-    prisma.auditLog.findMany({
-      take: 10,
-      orderBy: { createdAt: "desc" },
-      include: { user: { select: { name: true, email: true } } },
-    }),
+    canReadAudit
+      ? prisma.auditLog.findMany({
+          take: 10,
+          orderBy: { createdAt: "desc" },
+          include: { user: { select: { name: true, email: true } } },
+        })
+      : Promise.resolve([]),
   ]);
 
   const {
@@ -81,24 +90,26 @@ export default async function AdminDashboardPage({
     redirectCount: 0,
   };
 
-  const stats = [
-    { label: "Published blogs", value: publishedCount, href: "/admin/blogs" },
-    { label: "Draft & review blogs", value: draftCount, href: "/admin/blogs?status=DRAFT" },
-    { label: "Published treatments", value: serviceCount, href: "/admin/treatments" },
-    { label: "Doctors & surgeons", value: doctorCount, href: "/admin/doctors" },
-    { label: "Clinic branches", value: branchCount, href: "/admin/branches" },
-    { label: "Before & after cases", value: resultCount, href: "/admin/results" },
-    { label: "Active redirects", value: redirectCount, href: "/admin/seo" },
-    { label: "Media assets", value: mediaCount, href: "/admin/media" },
+  const allStats = [
+    { label: "Published blogs", value: publishedCount, href: "/admin/blogs", perms: ["blogs:read"] },
+    { label: "Draft & review blogs", value: draftCount, href: "/admin/blogs?status=DRAFT", perms: ["blogs:read"] },
+    { label: "Published treatments", value: serviceCount, href: "/admin/treatments", perms: ["services:read"] },
+    { label: "Doctors & surgeons", value: doctorCount, href: "/admin/doctors", perms: ["doctors:read"] },
+    { label: "Clinic branches", value: branchCount, href: "/admin/branches", perms: ["branches:read"] },
+    { label: "Before & after cases", value: resultCount, href: "/admin/results", perms: ["results:read"] },
+    { label: "Active redirects", value: redirectCount, href: "/admin/seo", perms: ["seo:manage", "redirects:manage"] },
+    { label: "Media assets", value: mediaCount, href: "/admin/media", perms: ["media:read"] },
   ];
+  const stats = allStats.filter((s) => canAccessAny(s.perms));
 
-  const clinicModules = [
+  const allClinicModules = [
     {
       href: "/admin/treatments",
       title: "Treatments & FAQs",
       desc: "Edit procedure descriptions, candidacy lists, clinical steps, recovery guidance, and FAQs.",
       icon: Syringe,
       count: `${serviceCount} live`,
+      perms: ["services:read"],
     },
     {
       href: "/admin/doctors",
@@ -106,6 +117,7 @@ export default async function AdminDashboardPage({
       desc: "Manage surgeon portraits, qualifications, registration numbers, branches, and verification.",
       icon: Stethoscope,
       count: `${doctorCount} live`,
+      perms: ["doctors:read"],
     },
     {
       href: "/admin/branches",
@@ -113,6 +125,7 @@ export default async function AdminDashboardPage({
       desc: "Update branch addresses, phones, hours, Google Maps links, suites, and flagship badges.",
       icon: Building2,
       count: `${branchCount} live`,
+      perms: ["branches:read"],
     },
     {
       href: "/admin/results",
@@ -120,6 +133,7 @@ export default async function AdminDashboardPage({
       desc: "Upload unedited clinical comparisons and enforce written patient consent verification.",
       icon: Images,
       count: `${resultCount} live`,
+      perms: ["results:read"],
     },
     {
       href: "/admin/testimonials",
@@ -127,6 +141,7 @@ export default async function AdminDashboardPage({
       desc: "Moderate patient quotes and enforce written consent verification before publication.",
       icon: MessageSquareQuote,
       count: `${testimonialCount} live`,
+      perms: ["testimonials:read"],
     },
     {
       href: "/admin/seo",
@@ -134,8 +149,10 @@ export default async function AdminDashboardPage({
       desc: "Manage sitewide meta defaults, analytics/verification IDs, and 301/302 URL redirects.",
       icon: Globe,
       count: `${redirectCount} active`,
+      perms: ["seo:manage", "redirects:manage"],
     },
   ];
+  const clinicModules = allClinicModules.filter((m) => canAccessAny(m.perms));
 
   return (
     <CmsShell userName={admin.name} roleName={admin.roles[0] ?? "Staff"}>
@@ -151,30 +168,40 @@ export default async function AdminDashboardPage({
       <CmsPageHeader
         eyebrow="Website overview"
         title={`Welcome back, ${admin.name}`}
-        description="Manage clinical content, editorial articles, search metadata, and verified media for www.misterhair.in."
+        description={
+          isSuperAdmin
+            ? "Manage clinical content, editorial articles, search metadata, and verified media for www.misterhair.in."
+            : `Signed in as ${admin.roles.join(", ") || "Staff"} · Showing modules and actions assigned to your role.`
+        }
         actions={
           <>
-            <Link
-              href="/admin/blogs/new"
-              className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#0F4C5C] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#0B3A46]"
-            >
-              <FilePlus2 className="h-4 w-4" />
-              <span>New blog post</span>
-            </Link>
-            <Link
-              href="/admin/blogs"
-              className="inline-flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DDE3E7] bg-white px-4 text-[14px] font-semibold text-[#16232B] transition-colors hover:bg-[#F6F8F9]"
-            >
-              <FileText className="h-4 w-4 text-[#5B6B75]" />
-              <span>Manage blogs</span>
-            </Link>
-            <Link
-              href="/admin/media"
-              className="inline-flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DDE3E7] bg-white px-4 text-[14px] font-semibold text-[#16232B] transition-colors hover:bg-[#F6F8F9]"
-            >
-              <ImageIcon className="h-4 w-4 text-[#5B6B75]" />
-              <span>Media library</span>
-            </Link>
+            {canCreateBlog && (
+              <Link
+                href="/admin/blogs/new"
+                className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#0F4C5C] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#0B3A46]"
+              >
+                <FilePlus2 className="h-4 w-4" />
+                <span>New blog post</span>
+              </Link>
+            )}
+            {canReadBlogs && (
+              <Link
+                href="/admin/blogs"
+                className="inline-flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DDE3E7] bg-white px-4 text-[14px] font-semibold text-[#16232B] transition-colors hover:bg-[#F6F8F9]"
+              >
+                <FileText className="h-4 w-4 text-[#5B6B75]" />
+                <span>Manage blogs</span>
+              </Link>
+            )}
+            {canReadMedia && (
+              <Link
+                href="/admin/media"
+                className="inline-flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DDE3E7] bg-white px-4 text-[14px] font-semibold text-[#16232B] transition-colors hover:bg-[#F6F8F9]"
+              >
+                <ImageIcon className="h-4 w-4 text-[#5B6B75]" />
+                <span>Media library</span>
+              </Link>
+            )}
           </>
         }
       />
@@ -194,17 +221,18 @@ export default async function AdminDashboardPage({
         ))}
       </div>
 
-      <section className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[18px] font-bold text-[#16232B]">
-            Clinic content modules
-          </h2>
-          <span className="text-[13px] text-[#5B6B75]">
-            Select a module to edit live website pages
-          </span>
-        </div>
+      {clinicModules.length > 0 && (
+        <section className="mt-8">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-[18px] font-bold text-[#16232B]">
+              Clinic content modules
+            </h2>
+            <span className="text-[13px] text-[#5B6B75]">
+              Select a module to edit live website pages
+            </span>
+          </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {clinicModules.map((mod) => {
             const Icon = mod.icon;
             return (
@@ -236,54 +264,57 @@ export default async function AdminDashboardPage({
               </Link>
             );
           })}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
-      <CmsCard
-        className="mt-8"
-        title="Recent CMS activity"
-        description="Latest content and configuration updates recorded in the audit log."
-        headerActions={
-          <Link
-            href="/admin/users?tab=audit"
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0F4C5C] hover:underline"
-          >
-            <span>View all audit logs</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        }
-      >
-        {recentLogs.length === 0 ? (
-          <p className="text-[14px] text-[#5B6B75]">
-            No CMS activity recorded yet.
-          </p>
-        ) : (
-          <ul className="divide-y divide-[#DDE3E7]">
-            {recentLogs.map((log) => (
-              <li
-                key={log.id}
-                className="flex flex-col justify-between gap-2 py-3 text-[13px] sm:flex-row sm:items-center"
-              >
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="rounded-md border border-[#DDE3E7] bg-[#F6F8F9] px-2 py-0.5 text-[11px] font-semibold text-[#0F4C5C]">
-                    {log.action}
-                  </span>
-                  <span className="font-medium text-[#16232B]">
-                    {log.summary || log.entityType}
-                  </span>
-                </div>
-                <div className="text-[12px] text-[#5B6B75]">
-                  {log.user?.email ?? "System"} ·{" "}
-                  {log.createdAt.toLocaleString("en-IN", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CmsCard>
+      {canReadAudit && (
+        <CmsCard
+          className="mt-8"
+          title="Recent CMS activity"
+          description="Latest content and configuration updates recorded in the audit log."
+          headerActions={
+            <Link
+              href="/admin/users?tab=audit"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0F4C5C] hover:underline"
+            >
+              <span>View all audit logs</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+        >
+          {recentLogs.length === 0 ? (
+            <p className="text-[14px] text-[#5B6B75]">
+              No CMS activity recorded yet.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[#DDE3E7]">
+              {recentLogs.map((log) => (
+                <li
+                  key={log.id}
+                  className="flex flex-col justify-between gap-2 py-3 text-[13px] sm:flex-row sm:items-center"
+                >
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="rounded-md border border-[#DDE3E7] bg-[#F6F8F9] px-2 py-0.5 text-[11px] font-semibold text-[#0F4C5C]">
+                      {log.action}
+                    </span>
+                    <span className="font-medium text-[#16232B]">
+                      {log.summary || log.entityType}
+                    </span>
+                  </div>
+                  <div className="text-[12px] text-[#5B6B75]">
+                    {log.user?.email ?? "System"} ·{" "}
+                    {log.createdAt.toLocaleString("en-IN", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CmsCard>
+      )}
     </CmsShell>
   );
 }

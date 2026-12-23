@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useAdminAccess } from "@/components/admin/AdminAccessContext";
 import {
   Building2,
   Code2,
@@ -23,33 +24,90 @@ import {
   X,
 } from "lucide-react";
 
-const NAV_LINKS = [
+const NAV_LINKS: {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  exact: boolean;
+  requiredAny?: string[];
+}[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/admin/blogs", label: "Blogs", icon: FileText, exact: false },
-  { href: "/admin/treatments", label: "Treatments", icon: Syringe, exact: false },
-  { href: "/admin/doctors", label: "Doctors", icon: Stethoscope, exact: false },
-  { href: "/admin/branches", label: "Branches", icon: Building2, exact: false },
-  { href: "/admin/results", label: "Results", icon: Images, exact: false },
+  {
+    href: "/admin/blogs",
+    label: "Blogs",
+    icon: FileText,
+    exact: false,
+    requiredAny: ["blogs:read"],
+  },
+  {
+    href: "/admin/treatments",
+    label: "Treatments",
+    icon: Syringe,
+    exact: false,
+    requiredAny: ["services:read"],
+  },
+  {
+    href: "/admin/doctors",
+    label: "Doctors",
+    icon: Stethoscope,
+    exact: false,
+    requiredAny: ["doctors:read"],
+  },
+  {
+    href: "/admin/branches",
+    label: "Branches",
+    icon: Building2,
+    exact: false,
+    requiredAny: ["branches:read"],
+  },
+  {
+    href: "/admin/results",
+    label: "Results",
+    icon: Images,
+    exact: false,
+    requiredAny: ["results:read"],
+  },
   {
     href: "/admin/testimonials",
     label: "Testimonials",
     icon: MessageSquareQuote,
     exact: false,
+    requiredAny: ["testimonials:read"],
   },
-  { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, exact: false },
-  { href: "/admin/seo", label: "SEO", icon: Globe, exact: false },
+  {
+    href: "/admin/enquiries",
+    label: "Enquiries",
+    icon: Inbox,
+    exact: false,
+    requiredAny: ["enquiries:read"],
+  },
+  {
+    href: "/admin/seo",
+    label: "SEO",
+    icon: Globe,
+    exact: false,
+    requiredAny: ["seo:manage", "redirects:manage"],
+  },
   {
     href: "/admin/custom-code",
     label: "Custom Code",
     icon: Code2,
     exact: false,
+    requiredAny: ["snippets:manage"],
   },
-  { href: "/admin/media", label: "Media", icon: ImageIcon, exact: false },
+  {
+    href: "/admin/media",
+    label: "Media",
+    icon: ImageIcon,
+    exact: false,
+    requiredAny: ["media:read"],
+  },
   {
     href: "/admin/users",
     label: "Staff & Logs",
     icon: Users,
     exact: false,
+    requiredAny: ["users:manage", "audit:read"],
   },
 ];
 
@@ -64,9 +122,14 @@ export function CmsShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { hasAnyPermission } = useAdminAccess();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  const visibleNavLinks = NAV_LINKS.filter((item) =>
+    hasAnyPermission(item.requiredAny)
+  );
 
   useEffect(() => {
     setPendingHref(null);
@@ -81,8 +144,8 @@ export function CmsShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between bg-[#FFFFFF] text-[#16232B]">
-      <div>
-        <div className="flex h-16 items-center justify-between border-b border-[#DDE3E7] px-5">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#DDE3E7] px-5">
           <Link
             href="/admin"
             onClick={() => setDrawerOpen(false)}
@@ -110,8 +173,8 @@ export function CmsShell({
           </button>
         </div>
 
-        <nav aria-label="CMS sidebar navigation" className="space-y-1 p-3">
-          {NAV_LINKS.map((item) => {
+        <nav aria-label="CMS sidebar navigation" className="flex-1 space-y-1 overflow-y-auto p-3">
+          {visibleNavLinks.map((item) => {
             const matchesPath = item.exact
               ? pathname === item.href
               : pathname.startsWith(item.href);
