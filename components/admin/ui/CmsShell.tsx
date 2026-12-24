@@ -13,6 +13,7 @@ import {
   Images,
   Image as ImageIcon,
   Inbox,
+  Layers,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -38,6 +39,13 @@ const NAV_LINKS: {
     icon: FileText,
     exact: false,
     requiredAny: ["blogs:read"],
+  },
+  {
+    href: "/admin/pages",
+    label: "Pages",
+    icon: Layers,
+    exact: false,
+    requiredAny: ["pages:read"],
   },
   {
     href: "/admin/treatments",

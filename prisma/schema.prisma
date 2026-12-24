@@ -42,6 +42,10 @@ model User {
   updatedBlogs      BlogPost[]         @relation("BlogUpdatedBy")
   publishedBlogs    BlogPost[]         @relation("BlogPublishedBy")
   revisions         BlogPostRevision[]
+  createdPages      Page[]             @relation("PageCreatedBy")
+  updatedPages      Page[]             @relation("PageUpdatedBy")
+  publishedPages    Page[]             @relation("PagePublishedBy")
+  pageRevisions     PageRevision[]
   uploadedMedia     MediaAsset[]
   createdRedirects  Redirect[]
   branchScopes      UserBranchScope[]
@@ -155,6 +159,7 @@ model SeoMetadata {
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
   blogPosts       BlogPost[]
+  pages           Page[]
   branches        Branch[]
   services        Service[]
   doctors         Doctor[]
@@ -573,4 +578,46 @@ model CodeSnippet {
   updatedAt    DateTime            @updatedAt
 
   @@index([isActive, location, priority])
+}
+
+model Page {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  title         String
+  summary       String?
+  blocks        Json           @default("[]")
+  status        ContentStatus  @default(DRAFT)
+  publishedAt   DateTime?
+  previewToken  String?        @unique
+  seoMetadataId String?
+  createdById   String?
+  updatedById   String?
+  publishedById String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  seoMetadata   SeoMetadata?   @relation(fields: [seoMetadataId], references: [id], onDelete: SetNull)
+  createdBy     User?          @relation("PageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy     User?          @relation("PageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  publishedBy   User?          @relation("PagePublishedBy", fields: [publishedById], references: [id], onDelete: SetNull)
+  revisions     PageRevision[]
+
+  @@index([status, updatedAt])
+}
+
+model PageRevision {
+  id          String   @id @default(cuid())
+  pageId      String
+  version     Int
+  title       String
+  slug        String
+  blocks      Json
+  seoSnapshot Json?
+  summary     String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([pageId, version])
+  @@index([pageId, createdAt])
 }

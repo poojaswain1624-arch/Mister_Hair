@@ -86,5 +86,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  try {
+    const customPages = await prisma.page.findMany({
+      where: {
+        status: ContentStatus.PUBLISHED,
+        seoMetadata: {
+          is: {
+            sitemapEnabled: true,
+            robotsIndex: true,
+          },
+        },
+      },
+      select: { slug: true, updatedAt: true },
+    });
+
+    for (const p of customPages) {
+      entries.push({
+        url: `${baseUrl}/p/${p.slug}`,
+        lastModified: p.updatedAt,
+        changeFrequency: "weekly",
+        priority: 0.7,
+      });
+    }
+  } catch (err) {
+    console.error("[sitemap.ts] DB query skipped for custom pages:", err);
+  }
+
   return entries;
 }

@@ -97,6 +97,8 @@ const PERMISSIONS = [
   ["seo", "manage", "Edit SEO metadata, canonical URLs, and schema markup"],
   ["redirects", "manage", "Create and edit 301 redirects"],
   ["snippets", "manage", "Create, edit, and toggle custom header/footer code snippets"],
+  ["pages", "read", "View custom landing pages in Page Builder"],
+  ["pages", "manage", "Create, edit, reorder blocks, and publish custom landing pages"],
   ["users", "manage", "Manage staff accounts and role assignments"],
   ["audit", "read", "View security and content audit logs"],
 ];
@@ -128,6 +130,8 @@ const ROLE_PERMISSION_MAP = {
     "seo:manage",
     "redirects:manage",
     "snippets:manage",
+    "pages:read",
+    "pages:manage",
     "audit:read",
   ],
   "SEO Manager": [
@@ -141,6 +145,7 @@ const ROLE_PERMISSION_MAP = {
     "media:read",
     "seo:manage",
     "redirects:manage",
+    "pages:read",
   ],
   "Content Editor": [
     "blogs:read",
@@ -172,6 +177,8 @@ const ROLE_PERMISSION_MAP = {
     "media:read",
     "media:upload",
     "seo:manage",
+    "pages:read",
+    "pages:manage",
   ],
   "Branch Manager": [
     "blogs:read",
