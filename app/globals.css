@@ -63,6 +63,11 @@
   letter-spacing: -0.015em;
 }
 
+.cms-admin .public-preview-scope .font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
 .cms-admin *:focus-visible {
   outline: 2px solid var(--cms-primary);
   outline-offset: 2px;

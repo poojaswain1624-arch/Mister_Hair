@@ -29,16 +29,18 @@ export function PageBlockRendererView({
   blocks,
   context,
   isPreview = false,
+  forceMobile = false,
 }: {
   blocks: PageBlock[];
   context: PageRenderContext;
   isPreview?: boolean;
+  forceMobile?: boolean;
 }) {
   const visibleBlocks = blocks.filter((b) => b.visible);
 
   if (visibleBlocks.length === 0) {
     return (
-      <section className="bg-[#FBF8F3] px-6 py-24 text-center">
+      <section className="public-preview-scope bg-[#FBF8F3] px-6 py-24 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A44E24]">
           EMPTY PAGE
         </p>
@@ -49,8 +51,12 @@ export function PageBlockRendererView({
     );
   }
 
+  const sectionPad = forceMobile ? "py-12" : "py-16 sm:py-20";
+  const containerPad = forceMobile ? "px-5" : "px-6 sm:px-8";
+  const headingSize = forceMobile ? "text-2xl" : "text-3xl sm:text-4xl";
+
   return (
-    <div className="bg-[#FBF8F3] text-[#1B1612]">
+    <div className="public-preview-scope bg-[#FBF8F3] text-[#1B1612]">
       {visibleBlocks.map((block) => {
         switch (block.type) {
           case "hero": {
@@ -59,16 +65,24 @@ export function PageBlockRendererView({
             return (
               <section
                 key={block.id}
-                className={
+                className={`${
                   dark
-                    ? "bg-[#1B1612] py-16 text-[#FBF8F3] sm:py-24"
-                    : "border-b border-[#1B1612]/10 bg-[#F3EBDF]/65 py-16 text-[#1B1612] sm:py-24"
-                }
+                    ? "bg-[#1B1612] text-[#FBF8F3]"
+                    : "border-b border-[#1B1612]/10 bg-[#F3EBDF]/65 text-[#1B1612]"
+                } ${forceMobile ? "py-12" : "py-16 sm:py-24"}`}
               >
-                <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 sm:px-8 lg:grid-cols-12">
+                <div
+                  className={`mx-auto grid max-w-7xl items-center gap-8 ${containerPad} ${
+                    forceMobile ? "grid-cols-1" : "lg:grid-cols-12 lg:gap-10"
+                  }`}
+                >
                   <div
                     className={
-                      d.imageUrl ? "lg:col-span-7" : "mx-auto max-w-3xl text-center lg:col-span-12"
+                      forceMobile || !d.imageUrl
+                        ? d.imageUrl
+                          ? ""
+                          : "mx-auto max-w-3xl text-center lg:col-span-12"
+                        : "lg:col-span-7"
                     }
                   >
                     {d.eyebrow && (
@@ -80,28 +94,34 @@ export function PageBlockRendererView({
                         {d.eyebrow}
                       </p>
                     )}
-                    <h1 className="mt-4 font-display text-3xl font-medium leading-[1.1] tracking-tight sm:text-5xl">
+                    <h1
+                      className={`mt-4 font-display font-medium leading-[1.1] tracking-tight ${
+                        forceMobile ? "text-3xl" : "text-3xl sm:text-5xl"
+                      }`}
+                    >
                       {d.title}
                     </h1>
                     {d.description && (
                       <p
-                        className={`mt-5 max-w-2xl text-base leading-relaxed sm:text-lg ${
-                          d.imageUrl ? "" : "mx-auto"
-                        } ${dark ? "text-[#FBF8F3]/75" : "text-[#1B1612]/75"}`}
+                        className={`mt-4 max-w-2xl leading-relaxed ${
+                          forceMobile ? "text-sm" : "mt-5 text-base sm:text-lg"
+                        } ${d.imageUrl ? "" : "mx-auto"} ${
+                          dark ? "text-[#FBF8F3]/75" : "text-[#1B1612]/75"
+                        }`}
                       >
                         {d.description}
                       </p>
                     )}
                     {(d.primaryCtaLabel || d.secondaryCtaLabel) && (
                       <div
-                        className={`mt-8 flex flex-wrap gap-3.5 ${
-                          d.imageUrl ? "" : "justify-center"
-                        }`}
+                        className={`mt-6 flex flex-wrap gap-3 ${
+                          forceMobile ? "" : "mt-8 gap-3.5"
+                        } ${d.imageUrl ? "" : "justify-center"}`}
                       >
                         {d.primaryCtaLabel && (
                           <Link
                             href={isPreview ? "#" : d.primaryCtaHref || "/contact"}
-                            className={`inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-colors ${
+                            className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors ${
                               dark
                                 ? "bg-[#E7B58C] text-[#1B1612] hover:bg-[#FBF8F3]"
                                 : "bg-[#1B1612] text-[#FBF8F3] hover:bg-[#A44E24]"
@@ -114,7 +134,7 @@ export function PageBlockRendererView({
                         {d.secondaryCtaLabel && (
                           <Link
                             href={isPreview ? "#" : d.secondaryCtaHref || "/treatments"}
-                            className={`inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-sm font-semibold transition-colors ${
+                            className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors ${
                               dark
                                 ? "border-[#FBF8F3]/25 text-[#FBF8F3] hover:bg-[#FBF8F3]/10"
                                 : "border-[#1B1612]/20 bg-white/70 text-[#1B1612] hover:bg-white"
@@ -128,8 +148,8 @@ export function PageBlockRendererView({
                   </div>
 
                   {d.imageUrl && (
-                    <div className="lg:col-span-5">
-                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border border-[#1B1612]/10 bg-[#1B1612]">
+                    <div className={forceMobile ? "" : "lg:col-span-5"}>
+                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-[#1B1612]/10 bg-[#1B1612]">
                         <Image
                           src={d.imageUrl}
                           alt={d.imageAlt || d.title}
@@ -148,15 +168,15 @@ export function PageBlockRendererView({
           case "rich_text": {
             const d = block.data;
             return (
-              <section key={block.id} className="bg-[#FBF8F3] py-14 sm:py-20">
-                <div className="mx-auto max-w-4xl px-6 sm:px-8">
+              <section key={block.id} className={`bg-[#FBF8F3] ${sectionPad}`}>
+                <div className={`mx-auto max-w-4xl ${containerPad}`}>
                   {d.eyebrow && (
                     <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#A44E24]">
                       {d.eyebrow}
                     </p>
                   )}
                   {d.heading && (
-                    <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#1B1612] sm:text-4xl">
+                    <h2 className={`mt-2 font-display font-medium tracking-tight text-[#1B1612] ${headingSize}`}>
                       {d.heading}
                     </h2>
                   )}
@@ -173,15 +193,15 @@ export function PageBlockRendererView({
             const d = block.data;
             const list = takeLimit(context.treatments, d.limit);
             return (
-              <section key={block.id} className="border-t border-[#1B1612]/10 bg-[#FBF8F3] py-16 sm:py-20">
-                <div className="mx-auto max-w-7xl px-6 sm:px-8">
+              <section key={block.id} className={`border-t border-[#1B1612]/10 bg-[#FBF8F3] ${sectionPad}`}>
+                <div className={`mx-auto max-w-7xl ${containerPad}`}>
                   <div className="max-w-2xl">
                     {d.eyebrow && (
                       <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#A44E24]">
                         {d.eyebrow}
                       </p>
                     )}
-                    <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#1B1612] sm:text-4xl">
+                    <h2 className={`mt-2 font-display font-medium tracking-tight text-[#1B1612] ${headingSize}`}>
                       {d.heading}
                     </h2>
                     {d.description && (
@@ -189,7 +209,11 @@ export function PageBlockRendererView({
                     )}
                   </div>
 
-                  <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <div
+                    className={`mt-8 grid gap-6 ${
+                      forceMobile ? "grid-cols-1" : "sm:mt-10 sm:grid-cols-2 lg:grid-cols-3"
+                    }`}
+                  >
                     {list.map((t) => (
                       <article
                         key={t.slug}
@@ -236,15 +260,15 @@ export function PageBlockRendererView({
             const d = block.data;
             const list = takeLimit(context.doctors, d.limit);
             return (
-              <section key={block.id} className="border-t border-[#1B1612]/10 bg-[#FBF8F3] py-16 sm:py-20">
-                <div className="mx-auto max-w-7xl px-6 sm:px-8">
+              <section key={block.id} className={`border-t border-[#1B1612]/10 bg-[#FBF8F3] ${sectionPad}`}>
+                <div className={`mx-auto max-w-7xl ${containerPad}`}>
                   <div className="max-w-2xl">
                     {d.eyebrow && (
                       <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#A44E24]">
                         {d.eyebrow}
                       </p>
                     )}
-                    <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#1B1612] sm:text-4xl">
+                    <h2 className={`mt-2 font-display font-medium tracking-tight text-[#1B1612] ${headingSize}`}>
                       {d.heading}
                     </h2>
                     {d.description && (
@@ -252,7 +276,11 @@ export function PageBlockRendererView({
                     )}
                   </div>
 
-                  <div className="mt-10 grid gap-8 md:grid-cols-3">
+                  <div
+                    className={`mt-8 grid gap-8 ${
+                      forceMobile ? "grid-cols-1" : "sm:mt-10 md:grid-cols-3"
+                    }`}
+                  >
                     {list.map((doc) => (
                       <article
                         key={doc.id}
@@ -293,15 +321,15 @@ export function PageBlockRendererView({
             const d = block.data;
             const list = takeLimit(context.branches, d.limit);
             return (
-              <section key={block.id} className="border-t border-[#1B1612]/10 bg-[#F3EBDF]/45 py-16 sm:py-20">
-                <div className="mx-auto max-w-7xl px-6 sm:px-8">
+              <section key={block.id} className={`border-t border-[#1B1612]/10 bg-[#F3EBDF]/45 ${sectionPad}`}>
+                <div className={`mx-auto max-w-7xl ${containerPad}`}>
                   <div className="max-w-2xl">
                     {d.eyebrow && (
                       <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#A44E24]">
                         {d.eyebrow}
                       </p>
                     )}
-                    <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#1B1612] sm:text-4xl">
+                    <h2 className={`mt-2 font-display font-medium tracking-tight text-[#1B1612] ${headingSize}`}>
                       {d.heading}
                     </h2>
                     {d.description && (
@@ -309,7 +337,11 @@ export function PageBlockRendererView({
                     )}
                   </div>
 
-                  <div className="mt-10 grid gap-6 md:grid-cols-2">
+                  <div
+                    className={`mt-8 grid gap-6 ${
+                      forceMobile ? "grid-cols-1" : "sm:mt-10 md:grid-cols-2"
+                    }`}
+                  >
                     {list.map((clinic) => (
                       <article
                         key={clinic.id}
@@ -367,15 +399,15 @@ export function PageBlockRendererView({
             const d = block.data;
             const list = takeLimit(context.results, d.limit);
             return (
-              <section key={block.id} className="border-t border-[#1B1612]/10 bg-[#FBF8F3] py-16 sm:py-20">
-                <div className="mx-auto max-w-7xl px-6 sm:px-8">
+              <section key={block.id} className={`border-t border-[#1B1612]/10 bg-[#FBF8F3] ${sectionPad}`}>
+                <div className={`mx-auto max-w-7xl ${containerPad}`}>
                   <div className="max-w-2xl">
                     {d.eyebrow && (
                       <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#A44E24]">
                         {d.eyebrow}
                       </p>
                     )}
-                    <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#1B1612] sm:text-4xl">
+                    <h2 className={`mt-2 font-display font-medium tracking-tight text-[#1B1612] ${headingSize}`}>
                       {d.heading}
                     </h2>
                     {d.description && (
@@ -383,7 +415,11 @@ export function PageBlockRendererView({
                     )}
                   </div>
 
-                  <div className="mt-10 grid gap-8 md:grid-cols-2">
+                  <div
+                    className={`mt-8 grid gap-8 ${
+                      forceMobile ? "grid-cols-1" : "sm:mt-10 md:grid-cols-2"
+                    }`}
+                  >
                     {list.map((c) => (
                       <article
                         key={c.id}
@@ -443,15 +479,15 @@ export function PageBlockRendererView({
             const d = block.data;
             const list = takeLimit(context.testimonials, d.limit);
             return (
-              <section key={block.id} className="border-t border-[#1B1612]/10 bg-[#F3EBDF]/50 py-16 sm:py-20">
-                <div className="mx-auto max-w-7xl px-6 sm:px-8">
+              <section key={block.id} className={`border-t border-[#1B1612]/10 bg-[#F3EBDF]/50 ${sectionPad}`}>
+                <div className={`mx-auto max-w-7xl ${containerPad}`}>
                   <div className="max-w-2xl">
                     {d.eyebrow && (
                       <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#A44E24]">
                         {d.eyebrow}
                       </p>
                     )}
-                    <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#1B1612] sm:text-4xl">
+                    <h2 className={`mt-2 font-display font-medium tracking-tight text-[#1B1612] ${headingSize}`}>
                       {d.heading}
                     </h2>
                     {d.description && (
@@ -464,7 +500,11 @@ export function PageBlockRendererView({
                       Publish consent-verified patient testimonials in /admin/testimonials to display reviews here.
                     </p>
                   ) : (
-                    <div className="mt-10 grid gap-6 md:grid-cols-3">
+                    <div
+                      className={`mt-8 grid gap-6 ${
+                        forceMobile ? "grid-cols-1" : "sm:mt-10 md:grid-cols-3"
+                      }`}
+                    >
                       {list.map((t) => (
                         <blockquote
                           key={t.id}
@@ -503,14 +543,14 @@ export function PageBlockRendererView({
           case "faq": {
             const d = block.data;
             return (
-              <section key={block.id} className="border-t border-[#1B1612]/10 bg-[#FBF8F3] py-16 sm:py-20">
-                <div className="mx-auto max-w-4xl px-6 sm:px-8">
+              <section key={block.id} className={`border-t border-[#1B1612]/10 bg-[#FBF8F3] ${sectionPad}`}>
+                <div className={`mx-auto max-w-4xl ${containerPad}`}>
                   {d.eyebrow && (
                     <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#A44E24]">
                       {d.eyebrow}
                     </p>
                   )}
-                  <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#1B1612] sm:text-4xl">
+                  <h2 className={`mt-2 font-display font-medium tracking-tight text-[#1B1612] ${headingSize}`}>
                     {d.heading}
                   </h2>
                   {d.description && (
@@ -544,13 +584,13 @@ export function PageBlockRendererView({
             return (
               <section
                 key={block.id}
-                className={
+                className={`${
                   dark
-                    ? "bg-[#1B1612] py-16 text-[#FBF8F3] sm:py-20"
-                    : "border-t border-[#1B1612]/10 bg-[#F3EBDF] py-16 text-[#1B1612] sm:py-20"
-                }
+                    ? "bg-[#1B1612] text-[#FBF8F3]"
+                    : "border-t border-[#1B1612]/10 bg-[#F3EBDF] text-[#1B1612]"
+                } ${sectionPad}`}
               >
-                <div className="mx-auto max-w-4xl px-6 text-center sm:px-8">
+                <div className={`mx-auto max-w-4xl text-center ${containerPad}`}>
                   {d.eyebrow && (
                     <p
                       className={`font-mono text-xs font-medium uppercase tracking-[0.2em] ${
@@ -560,7 +600,7 @@ export function PageBlockRendererView({
                       {d.eyebrow}
                     </p>
                   )}
-                  <h2 className="mt-3 font-display text-3xl font-medium tracking-tight sm:text-4xl">
+                  <h2 className={`mt-3 font-display font-medium tracking-tight ${headingSize}`}>
                     {d.heading}
                   </h2>
                   {d.description && (

@@ -764,6 +764,7 @@ export function PageBuilderEditor({
               blocks={blocks}
               context={renderContext}
               isPreview={true}
+              forceMobile={mode === "mobile"}
             />
           </div>
         </div>
