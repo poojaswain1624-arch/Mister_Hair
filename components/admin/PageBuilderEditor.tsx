@@ -11,6 +11,8 @@ import {
   ArrowUp,
   ChevronDown,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Copy,
   Eye,
   EyeOff,
@@ -96,6 +98,8 @@ export function PageBuilderEditor({
   const [dragCatalogType, setDragCatalogType] = useState<PageBlockType | null>(
     null
   );
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [dragOverBottom, setDragOverBottom] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
 
   const [saving, setSaving] = useState(false);
@@ -135,6 +139,18 @@ export function PageBuilderEditor({
       else next.add(id);
       return next;
     });
+  };
+
+  const allExpanded =
+    blocks.length > 0 && blocks.every((b) => expandedIds.has(b.id));
+  const anyExpanded = expandedIds.size > 0;
+
+  const toggleAllBlocks = () => {
+    if (anyExpanded) {
+      setExpandedIds(new Set());
+    } else {
+      setExpandedIds(new Set(blocks.map((b) => b.id)));
+    }
   };
 
   const addBlock = (type: PageBlockType, insertAt?: number) => {
@@ -204,12 +220,23 @@ export function PageBuilderEditor({
     if (dragCatalogType) {
       addBlock(dragCatalogType, targetIdx);
       setDragCatalogType(null);
+      setDragOverIndex(null);
+      setDragOverBottom(false);
       return;
     }
     if (dragIndex !== null && dragIndex !== targetIdx) {
       moveBlock(dragIndex, targetIdx);
     }
     setDragIndex(null);
+    setDragOverIndex(null);
+    setDragOverBottom(false);
+  };
+
+  const clearDragState = () => {
+    setDragIndex(null);
+    setDragCatalogType(null);
+    setDragOverIndex(null);
+    setDragOverBottom(false);
   };
 
   const savePage = async (targetStatus: ContentStatus) => {
@@ -550,7 +577,7 @@ export function PageBuilderEditor({
                       setDragCatalogType(item.type);
                       setDragIndex(null);
                     }}
-                    onDragEnd={() => setDragCatalogType(null)}
+                    onDragEnd={clearDragState}
                     onClick={() => addBlock(item.type)}
                     className="flex w-full items-start justify-between gap-2 rounded-[8px] border border-[#DDE3E7] bg-[#F6F8F9]/60 p-2.5 text-left transition-colors hover:border-[#0F4C5C] hover:bg-white disabled:opacity-60"
                   >
@@ -572,19 +599,73 @@ export function PageBuilderEditor({
           {/* Reorderable Block Canvas */}
           <div
             className="min-w-0 space-y-4"
-            onDragOver={(e) => e.preventDefault()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (dragCatalogType || dragIndex !== null) {
+                setDragOverBottom(true);
+              }
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setDragOverBottom(false);
+              }
+            }}
             onDrop={() => {
               if (dragCatalogType) {
                 addBlock(dragCatalogType);
-                setDragCatalogType(null);
+              } else if (dragIndex !== null && dragIndex !== blocks.length - 1) {
+                moveBlock(dragIndex, blocks.length - 1);
               }
+              clearDragState();
             }}
           >
+            {blocks.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#DDE3E7] bg-white px-4 py-2.5">
+                <p className="text-[12.5px] font-medium text-[#5B6B75]">
+                  <strong className="text-[#16232B]">
+                    Page sections ({blocks.length})
+                  </strong>{" "}
+                  · Use{" "}
+                  <span className="font-semibold text-[#0F4C5C]">↑ ↓</span>{" "}
+                  arrows or drag{" "}
+                  <span className="font-mono text-[#0F4C5C]">⋮⋮</span> to reorder
+                </p>
+                <div className="flex items-center gap-2">
+                  <CmsButton
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={toggleAllBlocks}
+                  >
+                    {anyExpanded ? (
+                      <>
+                        <ChevronsDownUp className="h-3.5 w-3.5 text-[#0F4C5C]" />
+                        <span>Collapse all</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronsUpDown className="h-3.5 w-3.5 text-[#0F4C5C]" />
+                        <span>{allExpanded ? "Collapse all" : "Expand all"}</span>
+                      </>
+                    )}
+                  </CmsButton>
+                </div>
+              </div>
+            )}
+
             {blocks.length === 0 ? (
-              <div className="rounded-[12px] border-2 border-dashed border-[#DDE3E7] bg-white p-12 text-center">
+              <div
+                className={`rounded-[12px] border-2 border-dashed p-12 text-center transition-colors ${
+                  dragCatalogType
+                    ? "border-[#0F4C5C] bg-[#0F4C5C]/8 ring-2 ring-[#0F4C5C]/30"
+                    : "border-[#DDE3E7] bg-white"
+                }`}
+              >
                 <Layers className="mx-auto h-8 w-8 text-[#0F4C5C]/60" />
                 <p className="mt-3 text-[16px] font-semibold text-[#16232B]">
-                  Your page canvas is empty
+                  {dragCatalogType
+                    ? "Drop here to add block"
+                    : "Your page canvas is empty"}
                 </p>
                 <p className="mt-1 text-[13px] text-[#5B6B75]">
                   Click or drag any block from the left palette (Hero, Rich Text, Treatments, Doctors, Results, FAQ, CTA).
@@ -600,6 +681,10 @@ export function PageBuilderEditor({
                     : "heading" in block.data
                       ? block.data.heading
                       : label;
+                const isDropTarget =
+                  dragOverIndex === index &&
+                  (dragCatalogType !== null ||
+                    (dragIndex !== null && dragIndex !== index));
 
                 return (
                   <div
@@ -609,23 +694,39 @@ export function PageBuilderEditor({
                       setDragIndex(index);
                       setDragCatalogType(null);
                     }}
-                    onDragOver={(e) => e.preventDefault()}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (dragIndex !== index) {
+                        setDragOverIndex(index);
+                        setDragOverBottom(false);
+                      }
+                    }}
+                    onDragLeave={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                        setDragOverIndex((prev) => (prev === index ? null : prev));
+                      }
+                    }}
                     onDrop={(e) => {
                       e.stopPropagation();
                       handleDropOnIndex(index);
                     }}
-                    onDragEnd={() => {
-                      setDragIndex(null);
-                      setDragCatalogType(null);
-                    }}
-                    className={`rounded-[12px] border bg-white transition-colors ${
+                    onDragEnd={clearDragState}
+                    className={`rounded-[12px] border bg-white transition-all ${
                       dragIndex === index
-                        ? "border-[#0F4C5C] opacity-70"
-                        : block.visible
-                          ? "border-[#DDE3E7]"
-                          : "border-[#DDE3E7] bg-[#F6F8F9]/60 opacity-75"
+                        ? "border-dashed border-[#0F4C5C] opacity-55"
+                        : isDropTarget
+                          ? "border-[#0F4C5C] bg-[#0F4C5C]/[0.04] ring-2 ring-[#0F4C5C]"
+                          : block.visible
+                            ? "border-[#DDE3E7]"
+                            : "border-[#DDE3E7] bg-[#F6F8F9]/60 opacity-75"
                     }`}
                   >
+                    {isDropTarget && (
+                      <div className="border-b border-dashed border-[#0F4C5C]/40 bg-[#0F4C5C]/10 px-4 py-1.5 text-[11px] font-semibold text-[#0F4C5C]">
+                        Drop here to place as Section #{index + 1}
+                      </div>
+                    )}
                     {/* Block header bar */}
                     <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                       <div className="flex min-w-0 items-center gap-2.5">
@@ -730,6 +831,18 @@ export function PageBuilderEditor({
                   </div>
                 );
               })
+            )}
+
+            {blocks.length > 0 && (dragCatalogType !== null || dragIndex !== null) && (
+              <div
+                className={`rounded-[12px] border-2 border-dashed px-4 py-5 text-center text-[13px] font-semibold transition-all ${
+                  dragOverBottom
+                    ? "border-[#0F4C5C] bg-[#0F4C5C]/10 text-[#0F4C5C] ring-2 ring-[#0F4C5C]/30"
+                    : "border-[#0F4C5C]/40 bg-[#0F4C5C]/[0.03] text-[#0F4C5C]"
+                }`}
+              >
+                Drop here to place at the bottom of the page
+              </div>
             )}
           </div>
         </div>
