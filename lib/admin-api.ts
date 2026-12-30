@@ -35,4 +35,5 @@ export function revalidateClinicRoutes(treatmentSlug?: string) {
   }
   revalidatePath("/results");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
 }

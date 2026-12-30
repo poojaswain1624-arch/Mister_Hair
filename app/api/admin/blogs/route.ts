@@ -100,6 +100,7 @@ export async function POST(req: Request) {
     revalidatePath("/blog");
     revalidatePath(`/blog/${post.slug}`);
     revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
 
     return NextResponse.json({ post }, { status: 201 });
   } catch (err) {

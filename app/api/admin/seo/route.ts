@@ -73,6 +73,7 @@ export async function PUT(req: Request) {
     const settings = await saveGlobalSettings(parsed.data, admin.id);
     revalidatePath("/", "layout");
     revalidatePath("/robots.txt");
+    revalidatePath("/llms.txt");
     return NextResponse.json({ settings });
   } catch (err) {
     return handleAdminApiError(

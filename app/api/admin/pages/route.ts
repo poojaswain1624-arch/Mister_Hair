@@ -71,6 +71,7 @@ export async function POST(req: Request) {
     const page = await saveAdminPage(parsed.data, admin.id);
     revalidatePath(`/p/${page.slug}`);
     revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
     return NextResponse.json({ page }, { status: 201 });
   } catch (err) {
     return handleAdminApiError(

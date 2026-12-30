@@ -87,6 +87,7 @@ export async function PATCH(
     const page = await saveAdminPage({ ...parsed.data, id }, admin.id);
     revalidatePath(`/p/${page.slug}`);
     revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
     return NextResponse.json({ page });
   } catch (err) {
     return handleAdminApiError(
@@ -109,6 +110,7 @@ export async function POST(
     if (body.action === "rollback" && body.revisionId) {
       const page = await rollbackAdminPage(id, body.revisionId, admin.id);
       revalidatePath(`/p/${page.slug}`);
+      revalidatePath("/llms.txt");
       return NextResponse.json({ page });
     }
 
@@ -131,6 +133,7 @@ export async function DELETE(
     const { id } = await context.params;
     await deleteAdminPage(id, admin.id);
     revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
     return NextResponse.json({ deleted: true });
   } catch (err) {
     return handleAdminApiError(

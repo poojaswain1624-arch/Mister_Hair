@@ -93,6 +93,7 @@ export async function PATCH(
     revalidatePath("/blog");
     revalidatePath(`/blog/${post.slug}`);
     revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
 
     return NextResponse.json({ post });
   } catch (err) {
@@ -185,6 +186,7 @@ export async function POST(
 
       revalidatePath("/blog");
       revalidatePath(`/blog/${updated.slug}`);
+      revalidatePath("/llms.txt");
       return NextResponse.json({ post: updated });
     }
 
@@ -222,6 +224,7 @@ export async function DELETE(
     revalidatePath("/blog");
     revalidatePath(`/blog/${post.slug}`);
     revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
     return NextResponse.json({ post });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "";
