@@ -2,7 +2,7 @@ import { z } from "zod";
 import { siteData } from "@/data/site";
 import {
   getPublishedBlogPostBySlug,
-  getPublishedBlogPosts,
+  getPublishedBlogSummaries,
 } from "@/lib/blog-service";
 import {
   getPublishedBranches,
@@ -331,10 +331,7 @@ export async function callMcpTool(
       }
       const q = parsed.data.query?.toLowerCase();
       const limit = parsed.data.limit ?? 20;
-      const posts = (await getPublishedBlogPosts()).filter(
-        (post) =>
-          (post as { seo?: { robotsIndex?: boolean } }).seo?.robotsIndex !== false
-      );
+      const posts = await getPublishedBlogSummaries();
       const filtered = q
         ? posts.filter(
             (p) =>

@@ -18,31 +18,40 @@ const STATUS_TABS: { key: string; label: string }[] = [
   { key: ContentStatus.ARCHIVED, label: "Archived" },
 ];
 
+const ADMIN_PAGE_SIZE = 25;
+
 export default async function AdminBlogsListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; q?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; page?: string }>;
 }) {
   const admin = await requireAdminPage("blogs:read");
-  const { status = "ALL", q = "" } = await searchParams;
+  const { status = "ALL", q = "", page = "1" } = await searchParams;
   const query = q.trim();
+  const requestedPage = Math.max(1, Number.parseInt(page, 10) || 1);
   const canCreate = hasPermission(admin, "blogs:create");
 
+  const where = {
+    ...(status !== "ALL" && Object.values(ContentStatus).includes(status as ContentStatus)
+      ? { status: status as ContentStatus }
+      : {}),
+    ...(query
+      ? {
+          OR: [
+            { title: { contains: query, mode: "insensitive" as const } },
+            { slug: { contains: query, mode: "insensitive" as const } },
+            { authorName: { contains: query, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const totalCount = await prisma.blogPost.count({ where });
+  const totalPages = Math.max(1, Math.ceil(totalCount / ADMIN_PAGE_SIZE));
+  const currentPage = Math.min(requestedPage, totalPages);
+
   const posts = await prisma.blogPost.findMany({
-    where: {
-      ...(status !== "ALL" && Object.values(ContentStatus).includes(status as ContentStatus)
-        ? { status: status as ContentStatus }
-        : {}),
-      ...(query
-        ? {
-            OR: [
-              { title: { contains: query, mode: "insensitive" } },
-              { slug: { contains: query, mode: "insensitive" } },
-              { authorName: { contains: query, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    },
+    where,
     select: {
       id: true,
       title: true,
@@ -57,6 +66,8 @@ export default async function AdminBlogsListPage({
       },
     },
     orderBy: [{ updatedAt: "desc" }],
+    skip: (currentPage - 1) * ADMIN_PAGE_SIZE,
+    take: ADMIN_PAGE_SIZE,
   });
 
   return (
@@ -197,6 +208,35 @@ export default async function AdminBlogsListPage({
             </tbody>
           </table>
         </div>
+        {totalCount > ADMIN_PAGE_SIZE && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DDE3E7] bg-[#F6F8F9] px-5 py-3 text-[13px] text-[#5B6B75]">
+            <span>
+              Showing {(currentPage - 1) * ADMIN_PAGE_SIZE + 1}–
+              {Math.min(currentPage * ADMIN_PAGE_SIZE, totalCount)} of {totalCount} posts
+            </span>
+            <div className="flex items-center gap-2">
+              {currentPage > 1 && (
+                <Link
+                  href={`/admin/blogs?status=${status}&page=${currentPage - 1}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+                  className="rounded-[8px] border border-[#DDE3E7] bg-white px-3 py-1.5 font-semibold text-[#16232B] hover:bg-[#F6F8F9]"
+                >
+                  Previous
+                </Link>
+              )}
+              <span>
+                Page {currentPage} of {totalPages}
+              </span>
+              {currentPage < totalPages && (
+                <Link
+                  href={`/admin/blogs?status=${status}&page=${currentPage + 1}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+                  className="rounded-[8px] border border-[#DDE3E7] bg-white px-3 py-1.5 font-semibold text-[#16232B] hover:bg-[#F6F8F9]"
+                >
+                  Next
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </CmsCard>
     </CmsShell>
   );

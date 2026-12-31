@@ -9,11 +9,26 @@ function cleanEnv(raw?: string): string {
   return val;
 }
 
+const STATIC_CORE_ROUTES = new Set([
+  "/",
+  "/treatments",
+  "/doctors",
+  "/clinics",
+  "/pricing",
+  "/results",
+  "/blog",
+  "/contact",
+  "/privacy-policy",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/llms.txt",
+]);
+
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
   if (
-    pathname === "/" ||
+    STATIC_CORE_ROUTES.has(pathname) ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/_next") ||
@@ -46,7 +61,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
         apikey: serviceKey,
         Authorization: `Bearer ${serviceKey}`,
       },
-      signal: AbortSignal.timeout(900),
+      signal: AbortSignal.timeout(2500),
       cache: "no-store",
     });
 
@@ -77,7 +92,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
           hitCount: (match.hitCount || 0) + 1,
           lastHitAt: new Date().toISOString(),
         }),
-        signal: AbortSignal.timeout(800),
+        signal: AbortSignal.timeout(1500),
       }).catch(() => {})
     );
 

@@ -1,0 +1,13 @@
+{
+  "name": "mister-hair",
+  "displayName": "Mister Hair Clinic",
+  "description": "Query Mister Hair Clinic's live Streamable HTTP MCP server for treatments, doctors, clinic branches, pricing, verified results, and blog guides.",
+  "version": "1.0.0",
+  "homepage": "https://www.misterhair.in",
+  "repository": "https://github.com/poojaswain1624-arch/Mister_Hair",
+  "suggestedPrompts": [
+    "List Mister Hair clinics in Hyderabad with phone numbers and hours",
+    "Compare FUE Hair Transplant and DHI Implanter protocols at Mister Hair",
+    "Show Mister Hair doctors and published clinical blog articles"
+  ]
+}

@@ -1,6 +1,6 @@
 import { ContentStatus } from "@prisma/client";
 import { siteData } from "@/data/site";
-import { getPublishedBlogPosts } from "@/lib/blog-service";
+import { getPublishedBlogSummaries } from "@/lib/blog-service";
 import {
   getPublishedBranches,
   getPublishedDoctors,
@@ -24,7 +24,7 @@ export async function buildLlmsTxtContent(): Promise<{
     getPublishedTreatments(),
     getPublishedDoctors(),
     getPublishedBranches(),
-    getPublishedBlogPosts(),
+    getPublishedBlogSummaries(),
   ]);
 
   let customPages: { slug: string; title: string; summary: string | null }[] = [];

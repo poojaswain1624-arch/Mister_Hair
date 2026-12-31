@@ -3,18 +3,14 @@ import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { siteData } from "@/data/site";
 import { buildMetadata } from "@/lib/seo";
-import {
-  getPublishedBlogPostBySlug,
-  getPublishedBlogPosts,
-} from "@/lib/blog-service";
+import { getPublishedBlogPostBySlug } from "@/lib/blog-service";
 import { PageHero } from "@/components/PageHero";
 import { FinalCtaSection } from "@/components/FinalCtaSection";
 
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const posts = await getPublishedBlogPosts();
-  return posts.map((post) => ({ slug: post.slug }));
+  return [];
 }
 
 export async function generateMetadata({

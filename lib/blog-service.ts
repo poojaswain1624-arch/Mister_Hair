@@ -1,3 +1,4 @@
+import { cache } from "react";
 import crypto from "node:crypto";
 import { ContentStatus, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -17,6 +18,7 @@ export interface PublicBlogSummary {
   image: string;
   imageAlt: string;
   tags: { name: string; slug: string }[];
+  robotsIndex?: boolean;
 }
 
 export interface PublicBlogDetail extends PublicBlogSummary {
@@ -122,6 +124,68 @@ function mapPostToDetail(
 }
 
 /**
+ * Fetches lightweight metadata summaries for all publicly visible blog posts (without contentHtml).
+ */
+export async function getPublishedBlogSummaries(): Promise<PublicBlogSummary[]> {
+  try {
+    const now = new Date();
+    const posts = await prisma.blogPost.findMany({
+      where: {
+        OR: [
+          { status: ContentStatus.PUBLISHED },
+          {
+            status: ContentStatus.SCHEDULED,
+            scheduledFor: { lte: now },
+          },
+        ],
+      },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        excerpt: true,
+        readTime: true,
+        authorName: true,
+        publishedAt: true,
+        scheduledFor: true,
+        updatedAt: true,
+        featuredImageUrl: true,
+        featuredImageAlt: true,
+        categories: { include: { category: true } },
+        tags: { include: { tag: true } },
+        featuredMedia: { select: { url: true, altText: true } },
+        seoMetadata: { select: { robotsIndex: true } },
+      },
+      orderBy: [{ publishedAt: "desc" }, { scheduledFor: "desc" }, { createdAt: "desc" }],
+    });
+
+    return posts
+      .filter((post) => post.seoMetadata?.robotsIndex !== false)
+      .map((post) => ({
+        id: post.id,
+        slug: post.slug,
+        title: post.title,
+        excerpt: post.excerpt,
+        category: post.categories[0]?.category?.name ?? "Clinical Journal",
+        readTime: post.readTime,
+        author: post.authorName,
+        publishedAt: formatDisplayDate(
+          post.publishedAt ?? post.scheduledFor ?? post.updatedAt
+        ),
+        image:
+          post.featuredMedia?.url || post.featuredImageUrl || "/assets/blog-01.webp",
+        imageAlt:
+          post.featuredImageAlt || post.featuredMedia?.altText || post.title,
+        tags: post.tags.map((t) => ({ name: t.tag.name, slug: t.tag.slug })),
+        robotsIndex: post.seoMetadata?.robotsIndex ?? true,
+      }));
+  } catch (err) {
+    console.error("[getPublishedBlogSummaries] Falling back to static posts:", err);
+    return staticFallbackPosts();
+  }
+}
+
+/**
  * Fetches all publicly visible blog posts (PUBLISHED or due SCHEDULED).
  */
 export async function getPublishedBlogPosts(): Promise<PublicBlogSummary[]> {
@@ -156,10 +220,11 @@ export async function getPublishedBlogPosts(): Promise<PublicBlogSummary[]> {
 /**
  * Fetches a single published blog post by slug, or looks up an active 301 redirect.
  */
-export async function getPublishedBlogPostBySlug(slug: string): Promise<{
-  post: PublicBlogDetail | null;
-  redirectTo: string | null;
-}> {
+export const getPublishedBlogPostBySlug = cache(
+  async (slug: string): Promise<{
+    post: PublicBlogDetail | null;
+    redirectTo: string | null;
+  }> => {
   try {
     const now = new Date();
     const post = await prisma.blogPost.findFirst({
@@ -208,7 +273,7 @@ export async function getPublishedBlogPostBySlug(slug: string): Promise<{
     const fallback = staticFallbackPosts().find((p) => p.slug === slug) ?? null;
     return { post: fallback, redirectTo: null };
   }
-}
+});
 
 /**
  * Validates an expiring draft preview token and returns the blog post for private review.
