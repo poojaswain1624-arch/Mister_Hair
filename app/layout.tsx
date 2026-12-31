@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Playfair_Display, Jost } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { siteData } from "@/data/site";
@@ -8,49 +8,19 @@ import { getActivePublicSnippets } from "@/lib/snippet-service";
 import { getMedicalClinicJsonLd, getPhysiciansJsonLd } from "@/lib/seo";
 import { SiteShell } from "@/components/SiteShell";
 
-const fraunces = localFont({
-  src: [
-    {
-      path: "./fonts/fraunces-latin.woff2",
-      weight: "400 600",
-      style: "normal",
-    },
-    {
-      path: "./fonts/fraunces-latin-italic.woff2",
-      weight: "400 600",
-      style: "italic",
-    },
-  ],
-  variable: "--font-fraunces",
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "600", "700", "900"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
-const manrope = localFont({
-  src: [
-    {
-      path: "./fonts/manrope-latin.woff2",
-      weight: "400 700",
-      style: "normal",
-    },
-  ],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
-const ibmPlexMono = localFont({
-  src: [
-    {
-      path: "./fonts/ibm-plex-mono-400.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "./fonts/ibm-plex-mono-500.woff2",
-      weight: "500",
-      style: "normal",
-    },
-  ],
-  variable: "--font-ibm-plex-mono",
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal"],
+  variable: "--font-jost",
   display: "swap",
 });
 
@@ -96,7 +66,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${manrope.variable} ${ibmPlexMono.variable}`}
+      className={`${playfair.variable} ${jost.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[#FBF8F3] text-[#1B1612] antialiased selection:bg-[#E7B58C]/40 selection:text-[#1B1612]">

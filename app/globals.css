@@ -6,9 +6,9 @@
   --color-ink: #1B1612;
   --color-copper: #A44E24;
   --color-gold: #E7B58C;
-  --font-serif: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-jost), sans-serif;
+  --font-mono: var(--font-jost), sans-serif;
 }
 
 @layer base {
@@ -66,6 +66,12 @@
 .cms-admin .public-preview-scope .font-display {
   font-family: var(--font-serif);
   letter-spacing: -0.02em;
+}
+
+.cms-admin code,
+.cms-admin pre,
+.cms-admin textarea.font-mono {
+  font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
 .cms-admin *:focus-visible {
