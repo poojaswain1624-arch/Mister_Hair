@@ -39,10 +39,6 @@ export default async function BlogPreviewPage({
 
       <article className="bg-[#FBF8F3] py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-6 sm:px-8">
-          <p className="mb-8 text-xs font-medium uppercase tracking-[0.14em] text-[#1B1612]/65">
-            Reviewed by {post.author}
-          </p>
-
           <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[28px] border border-[#1B1612]/10 bg-[#1B1612]">
             <Image
               src={post.image}

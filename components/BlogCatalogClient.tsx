@@ -36,8 +36,7 @@ export function BlogCatalogClient({ posts }: { posts: PublicBlogSummary[] }) {
       return (
         post.title.toLowerCase().includes(q) ||
         post.excerpt.toLowerCase().includes(q) ||
-        post.category.toLowerCase().includes(q) ||
-        post.author.toLowerCase().includes(q)
+        post.category.toLowerCase().includes(q)
       );
     });
   }, [posts, selectedCategory, query]);
@@ -153,9 +152,6 @@ export function BlogCatalogClient({ posts }: { posts: PublicBlogSummary[] }) {
                 </h2>
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-[#1B1612]/75">
                   {post.excerpt}
-                </p>
-                <p className="mt-5 border-t border-[#1B1612]/10 pt-4 text-xs text-[#1B1612]/65">
-                  {post.author} · {post.publishedAt}
                 </p>
               </div>
             </Link>
