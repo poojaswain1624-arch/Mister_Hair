@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { CmsShell } from "@/components/admin/ui/CmsShell";
 import { UsersAndAuditManager } from "@/components/admin/UsersAndAuditManager";
+import { listMcpAccessTokens } from "@/lib/mcp-staff-auth";
 import { hasPermission, requireAdminPage } from "@/lib/rbac";
 import {
   listAdminAuditLogs,
@@ -24,14 +25,19 @@ export default async function AdminUsersPage({
   }
 
   const { tab } = await searchParams;
-  const [users, roles, logs] = await Promise.all([
+  const [users, roles, logs, mcpTokens] = await Promise.all([
     canManageUsers ? listAdminUsers() : Promise.resolve([]),
     canManageUsers ? listRolesWithPermissions() : Promise.resolve([]),
     canReadAudit ? listAdminAuditLogs({ limit: 150 }) : Promise.resolve([]),
+    canManageUsers ? listMcpAccessTokens() : Promise.resolve([]),
   ]);
 
   const initialTab =
-    tab === "audit" || !canManageUsers ? "audit" : "users";
+    tab === "audit" || !canManageUsers
+      ? "audit"
+      : tab === "mcp"
+        ? "mcp"
+        : "users";
 
   return (
     <CmsShell userName={admin.name} roleName={admin.roles[0] ?? "Staff"}>
@@ -43,6 +49,7 @@ export default async function AdminUsersPage({
         initialUsers={users}
         roles={roles}
         initialLogs={logs}
+        initialMcpTokens={mcpTokens}
       />
     </CmsShell>
   );

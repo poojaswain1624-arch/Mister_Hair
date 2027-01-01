@@ -17,11 +17,13 @@ import {
   Shield,
   Users,
 } from "lucide-react";
+import type { McpAccessTokenSummary } from "@/lib/mcp-staff-auth";
 import type {
   AdminAuditLogRecord,
   AdminRoleItem,
   AdminUserRecord,
 } from "@/lib/user-service";
+import { StaffMcpTokensPanel } from "@/components/admin/StaffMcpTokensPanel";
 import { CmsConfirmDialog } from "@/components/admin/ui/CmsConfirmDialog";
 import {
   CmsButton,
@@ -57,6 +59,8 @@ const ENTITY_FILTER_OPTIONS = [
   { value: "result_case", label: "Before & after" },
   { value: "testimonial", label: "Testimonials" },
   { value: "enquiry", label: "Enquiries" },
+  { value: "mcp_staff", label: "Staff MCP access" },
+  { value: "mcp_token", label: "Staff MCP tokens" },
   { value: "redirect", label: "301 Redirects" },
   { value: "global_settings", label: "Global SEO" },
   { value: "code_snippet", label: "Custom Code" },
@@ -99,16 +103,18 @@ export function UsersAndAuditManager({
   initialUsers,
   roles,
   initialLogs,
+  initialMcpTokens,
 }: {
   currentAdminId: string;
   canManageUsers: boolean;
   canReadAudit: boolean;
-  initialTab: "users" | "audit";
+  initialTab: "users" | "audit" | "mcp";
   initialUsers: AdminUserRecord[];
   roles: AdminRoleItem[];
   initialLogs: AdminAuditLogRecord[];
+  initialMcpTokens: McpAccessTokenSummary[];
 }) {
-  const [tab, setTab] = useState<"users" | "audit">(initialTab);
+  const [tab, setTab] = useState<"users" | "audit" | "mcp">(initialTab);
   const [users, setUsers] = useState<AdminUserRecord[]>(initialUsers);
 
   const defaultEditorRoleId = useMemo(
@@ -397,6 +403,20 @@ export function UsersAndAuditManager({
           >
             <Users className="h-4 w-4" />
             <span>Staff Accounts ({users.length})</span>
+          </button>
+        )}
+        {canManageUsers && (
+          <button
+            type="button"
+            onClick={() => setTab("mcp")}
+            className={`inline-flex h-[42px] items-center gap-2 rounded-[8px] px-4 text-[14px] font-semibold transition-colors ${
+              tab === "mcp"
+                ? "bg-[#0F4C5C] text-white"
+                : "border border-[#DDE3E7] bg-white text-[#5B6B75] hover:bg-[#F6F8F9] hover:text-[#16232B]"
+            }`}
+          >
+            <KeyRound className="h-4 w-4" />
+            <span>Staff MCP Tokens ({initialMcpTokens.length})</span>
           </button>
         )}
         {canReadAudit && (
@@ -812,7 +832,16 @@ export function UsersAndAuditManager({
         </div>
       )}
 
-      {/* TAB 2: AUDIT LOGS */}
+      {/* TAB 2: STAFF MCP TOKENS */}
+      {tab === "mcp" && canManageUsers && (
+        <StaffMcpTokensPanel
+          users={users}
+          initialTokens={initialMcpTokens}
+          onToast={setToast}
+        />
+      )}
+
+      {/* TAB 3: AUDIT LOGS */}
       {tab === "audit" && canReadAudit && (
         <div className="space-y-5">
           <CmsCard>

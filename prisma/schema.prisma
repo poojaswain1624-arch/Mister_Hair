@@ -49,6 +49,7 @@ model User {
   uploadedMedia     MediaAsset[]
   createdRedirects  Redirect[]
   branchScopes      UserBranchScope[]
+  mcpTokens         McpAccessToken[]
 
   @@index([email])
 }
@@ -620,4 +621,25 @@ model PageRevision {
 
   @@unique([pageId, version])
   @@index([pageId, createdAt])
+}
+
+model McpAccessToken {
+  id            String    @id @default(cuid())
+  name          String
+  tokenPrefix   String
+  tokenHash     String    @unique
+  userId        String
+  allowedScopes String[]  @default([])
+  isActive      Boolean   @default(true)
+  expiresAt     DateTime
+  lastUsedAt    DateTime?
+  lastUsedIp    String?
+  revokedAt     DateTime?
+  createdById   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isActive])
+  @@index([expiresAt])
 }

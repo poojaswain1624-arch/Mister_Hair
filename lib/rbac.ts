@@ -130,6 +130,7 @@ export async function writeAuditLog(params: {
   entityId?: string | null;
   summary?: string;
   metadata?: Record<string, unknown>;
+  ipAddress?: string | null;
 }) {
   try {
     await prisma.auditLog.create({
@@ -140,6 +141,7 @@ export async function writeAuditLog(params: {
         entityId: params.entityId ?? null,
         summary: params.summary ?? null,
         metadata: (params.metadata as object) ?? undefined,
+        ipAddress: params.ipAddress ? params.ipAddress.slice(0, 64) : null,
       },
     });
   } catch (err) {
